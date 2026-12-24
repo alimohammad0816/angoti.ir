@@ -13,6 +13,7 @@ export type CaseStudy = {
   year: string
   tagline: string
   cover?: string // e.g. '/projects/my-app.webp' (put the file in public/projects)
+  gallery?: [src: string, caption: string][] // pictures to page through in the details window
   metrics: { value: string; label: string }[]
   tech: string[]
   story: { context?: string; built: string; result?: string }
@@ -172,6 +173,12 @@ export const projects: CaseStudy[] = [
     slug: 'portal', name: 'Portal', kind: 'open source', role: 'Author', year: '2026',
     tagline: 'A modern OpenVPN client for Linux, macOS and Windows',
     cover: '/projects/portal.webp',
+    gallery: [
+      ['/projects/portal.webp', 'Connection view with split tunneling and network settings'],
+      ['/projects/portal-2.webp', 'Connected: location, speed and quick switches'],
+      ['/projects/portal-3.webp', 'Split tunneling by app, site, IP range or country'],
+      ['/projects/portal-4.webp', 'Kill switch and network settings'],
+    ],
     metrics: [{ value: '3', label: 'platforms' }],
     story: {
       context: 'The conveniences of commercial VPN apps for your own .ovpn profiles: one-click locations, split tunneling and a kill switch that apply without reconnecting.',
@@ -185,6 +192,12 @@ export const projects: CaseStudy[] = [
     slug: 'beeplan', name: 'BeePlan', kind: 'live product', role: 'Founder & owner', year: 'Live now',
     tagline: 'Project and business management platform for Persian-speaking teams',
     cover: '/projects/beeplan.webp',
+    gallery: [
+      ['/projects/beeplan.webp', 'BeePlan'],
+      ['/projects/beeplan-2.webp', 'Kanban board'],
+      ['/projects/beeplan-3.webp', 'Teams, roles and shared goals'],
+      ['/projects/beeplan-4.webp', 'How BeePlan compares with similar tools'],
+    ],
     metrics: [],
     story: {
       context: 'Teams scatter their work across chats, spreadsheets and calendars. BeePlan brings it into one Persian workspace.',
@@ -198,6 +211,13 @@ export const projects: CaseStudy[] = [
     slug: 'geodad-website', name: 'Geodad Website', kind: 'live website', role: 'Developer', year: '2026',
     tagline: 'A geomatics company website with a 3D tour of its projects',
     cover: '/projects/geodad.webp',
+    gallery: [
+      ['/projects/geodad.webp', 'Home page with a point-cloud map of Iran'],
+      ['/projects/geodad-2.webp', 'Services: laser scan of a Sasanian rock relief'],
+      ['/projects/geodad-3.webp', 'Services: surface models from survey data'],
+      ['/projects/geodad-4.webp', '3D tour: Shiraz International Exhibition'],
+      ['/projects/geodad-5.webp', '3D tour: measuring trees in Afra Park'],
+    ],
     metrics: [],
     story: {
       context: 'Geodad has worked in geomatics since 1998. The site presents its services and projects through real spatial data.',
@@ -211,6 +231,11 @@ export const projects: CaseStudy[] = [
     slug: 'outernet', name: 'Outernet Download Manager', kind: 'open source', role: 'Author', year: '2026',
     tagline: 'A desktop download manager for files and video streams, with a browser extension',
     cover: '/projects/outernet.webp',
+    gallery: [
+      ['/projects/outernet.webp', 'Download list'],
+      ['/projects/outernet-2.webp', 'Queue settings with network interface'],
+      ['/projects/outernet-3.webp', 'Browser extension'],
+    ],
     metrics: [],
     story: {
       built: 'A Tauri desktop app for Linux and Windows that keeps its queue, settings and history in SQLite, and a Chrome and Firefox extension that hands downloads over through Native Messaging. It reads HLS and DASH streams with a choice of quality, records compatible live streams, and falls back to yt-dlp when a stream needs it.',
@@ -223,6 +248,10 @@ export const projects: CaseStudy[] = [
     slug: 'liquid-glass', name: 'Liquid Glass Components', kind: 'open source', role: 'Author', year: '2026',
     tagline: 'Liquid glass UI components for React, with real edge refraction',
     cover: '/projects/liquid-glass.webp',
+    gallery: [
+      ['/projects/liquid-glass.webp', 'Light theme'],
+      ['/projects/liquid-glass-2.webp', 'Dark theme'],
+    ],
     metrics: [],
     story: {
       context: 'Most “glass” interfaces are a blurred, translucent rectangle. Real glass bends light at its rim, catches a highlight and moves with some mass.',
@@ -235,11 +264,18 @@ export const projects: CaseStudy[] = [
     slug: 'contracts-manager', name: 'Contracts Manager', kind: 'client work', role: 'Developer', year: '2026',
     tagline: 'Offline Windows software that runs a security company, from tender to payroll',
     cover: '/projects/contracts-manager.webp',
+    gallery: [
+      ['/projects/contracts-manager.webp', 'Dashboard'],
+      ['/projects/contracts-manager-2.webp', 'Contracts'],
+      ['/projects/contracts-manager-3.webp', 'Contract details'],
+      ['/projects/contracts-manager-4.webp', 'Invoices and receivables'],
+      ['/projects/contracts-manager-5.webp', 'Tenders'],
+    ],
     metrics: [],
     story: {
       context: 'Built for two security service providers: Safir Amniat Iranian Institute (موسسه سفیر امنیت ایرانیان) and Rozhan Kavosh Azadegan Protective Institute (موسسه حفاظتی مراقبتی روژان کاوش آزادگان).',
       built: 'A Persian desktop app covering client companies, tenders, contracts, guarantees, guard personnel, payroll, progress invoices, equipment and documents. It has user roles, a change history, automatic backups and Excel import and export, and can serve several computers on the office network.',
-      result: 'Installs from a single setup file and works entirely offline. The screenshot shows sample data.',
+      result: 'Installs from a single setup file and works entirely offline. The screenshots show sample data.',
     },
     tech: ['Python', 'Django', 'SQLite', 'Tailwind CSS', 'Alpine.js', 'PyInstaller'],
   },
@@ -247,10 +283,16 @@ export const projects: CaseStudy[] = [
     slug: 'payslip', name: 'Payslip Portal', kind: 'client work', role: 'Developer', year: '2026',
     tagline: 'Online payslips and certificate requests for security personnel',
     cover: '/projects/payslip.webp',
+    gallery: [
+      ['/projects/payslip.webp', 'Admin overview'],
+      ['/projects/payslip-2.webp', 'Reviewing a payroll import before publishing'],
+      ['/projects/payslip-3.webp', 'Personnel portal'],
+      ['/projects/payslip-4.webp', 'Personnel sign-in'],
+    ],
     metrics: [],
     story: {
       context: 'Built for two security service providers: Safir Amniat Iranian Institute (موسسه سفیر امنیت ایرانیان) and Rozhan Kavosh Azadegan Protective Institute (موسسه حفاظتی مراقبتی روژان کاوش آزادگان).',
-      built: 'A portal where personnel view their payslips, download one or several months as PDF and request employment certificates, with an admin panel for importing payroll from Excel, managing personnel and approving requests. It works alongside the Contracts Manager app. The screenshot shows sample data.',
+      built: 'A portal where personnel view their payslips, download one or several months as PDF and request employment certificates, with an admin panel for importing payroll from Excel, managing personnel and approving requests. It works alongside the Contracts Manager app. The screenshots show sample data.',
     },
     tech: ['Django', 'Django REST Framework', 'PostgreSQL', 'Next.js', 'TypeScript', 'Docker', 'Nginx'],
   },

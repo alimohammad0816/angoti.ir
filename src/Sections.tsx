@@ -211,6 +211,38 @@ function CaseLinks({ links }: { links?: Links }) {
     </div>
   )
 }
+/** Pictures to page through: swipe, arrow buttons, dots or the arrow keys. */
+function Gallery({ shots, live }: { shots: [string, string][]; live: boolean }) {
+  const track = useRef<HTMLDivElement>(null)
+  const [at, setAt] = useState(0)
+  const go = (i: number) => {
+    const el = track.current
+    if (el) el.scrollTo({ left: ((i + shots.length) % shots.length) * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }
+  useEffect(() => {
+    if (!live) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+      e.preventDefault()
+      go(at + (e.key === 'ArrowRight' ? 1 : -1))
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  })
+  return (
+    <div className="gallery" role="group" aria-label="Screenshots">
+      <div className="ql-shot gallery-view">
+        <div className="gallery-track" ref={track} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
+          {shots.map(([src, caption]) => <img key={src} src={src} alt={caption} draggable={false} />)}
+        </div>
+        <button className="gallery-nav prev" aria-label="Previous picture" onClick={() => go(at - 1)}>‹</button>
+        <button className="gallery-nav next" aria-label="Next picture" onClick={() => go(at + 1)}>›</button>
+      </div>
+      <p className="gallery-cap" aria-live="polite"><span>{shots[at]?.[1]}</span><span>{at + 1} / {shots.length}</span></p>
+      <div className="gallery-dots">{shots.map(([src, caption], i) => <button key={src} className={i === at ? 'on' : ''} aria-label={`Picture ${i + 1}: ${caption}`} aria-current={i === at} onClick={() => go(i)} />)}</div>
+    </div>
+  )
+}
 export function QuickLook({ item, live, onClose }: { item: CaseStudy; live: boolean; onClose: () => void }) {
   const btn = useRef<HTMLButtonElement>(null)
   useEffect(() => { if (live) btn.current?.focus({ preventScroll: true }) }, [item.slug, live])
@@ -219,7 +251,7 @@ export function QuickLook({ item, live, onClose }: { item: CaseStudy; live: bool
       <div className="ql-panel" role="dialog" aria-label={`${item.name} case study`} onClick={(e) => e.stopPropagation()}>
         <div className="ql-bar"><span className="ql-title">{item.name} — quick look</span><button ref={btn} className="ql-close" aria-label="Close" onClick={onClose}><Close size={13} /></button></div>
         <div className="ql-content">
-          <div className="ql-media"><div className="ql-shot"><Cover item={item} /></div></div>
+          <div className="ql-media">{item.gallery ? <Gallery key={item.slug} shots={item.gallery} live={live} /> : <div className="ql-shot"><Cover item={item} /></div>}</div>
           <div className="ql-info">
             <div className="ql-meta"><span className="proj-kind">{item.kind}</span><span>{item.role} · {item.year}</span></div>
             <p className="ql-tagline">{item.tagline}</p>

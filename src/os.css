@@ -121,6 +121,12 @@
 .repo + .repo { border-top: 1px solid var(--s-line); } .repo:hover { background: var(--s-hover); }
 .repo strong { font-weight: 600; color: var(--s-ink); } .repo i { font-style: normal; font-size: 12px; color: var(--s-muted); }
 
+/* gallery */
+.ql-shot.gallery-view { position: relative; } .gallery-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .gallery-track::-webkit-scrollbar { display: none; }
+.gallery-track img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; object-position: top; scroll-snap-align: start; scroll-snap-stop: always; }
+.ql-shot > .gallery-nav { position: absolute; top: 50%; width: 34px; height: 34px; margin-top: -17px; display: grid; place-items: center; border-radius: 50%; background: #14141cd9; color: #fff; font-size: 22px; line-height: 1; padding-bottom: 3px; transition: background .2s; } .gallery-nav:hover { background: #000; } .gallery-nav.prev { left: 10px; } .gallery-nav.next { right: 10px; }
+.gallery-cap { display: flex; justify-content: space-between; gap: 12px; margin: 12px 2px 0; font-size: 12.5px; color: var(--s-muted); } .gallery-cap span:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.gallery-dots { display: flex; justify-content: center; margin-top: 6px; } .gallery-dots button { display: grid; place-items: center; width: 24px; height: 24px; } .gallery-dots button::before { content: ''; width: 8px; height: 8px; border-radius: 9px; background: var(--s-muted); opacity: .45; transition: width .25s, opacity .25s; } .gallery-dots .on::before { width: 20px; opacity: 1; background: var(--accent); }
 /* quick look */
 .quicklook { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: center; padding: 26px; background: var(--s-veil); animation: fade .25s both; }
 .ql-panel { display: flex; flex-direction: column; width: 100%; max-width: 960px; max-height: 100%; overflow: hidden; border: 1px solid var(--s-line); border-radius: 14px; background: var(--s-win); box-shadow: 0 30px 80px #00000073; animation: ql-pop .3s var(--out) both; } @keyframes ql-pop { from { opacity: 0; transform: translateY(16px) scale(.96); } }
