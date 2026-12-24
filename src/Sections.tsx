@@ -182,7 +182,7 @@ function Hire() {
       )}
       <h3 className="sub-title">What I can do for you</h3>
       <div className="offer-grid">{services.map((s) => <div className="offer" key={s.title}><strong>{s.title}</strong><p>{s.text}</p></div>)}</div>
-      <h3 className="sub-title">Get in touch</h3>
+      <h3 className="sub-title" id="contact">Get in touch</h3>
       <ContactForm />
       <div className="contact-links">
         <CopyEmail />

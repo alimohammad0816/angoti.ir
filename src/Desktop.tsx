@@ -170,6 +170,11 @@ export default function Desktop(p: DesktopProps) {
   const hideTo = (w: Win) => { setLeaving(w); setTimeout(() => { setWin(w); setLeaving(null); setMax(false) }, 260) }
   const showResume = () => { setWin('open'); setFront('resume') }
   const go = (s: Section) => { showResume(); goSection(s) }
+  // The contact form, not a mailto link: visitors may have no mail app set up.
+  const contact = () => {
+    go('hire')
+    setTimeout(() => body.current?.querySelector('#contact')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 120)
+  }
   const openTerm = () => { setTerminalOpen(true); setFront('term') }
   const download = () => { const a = document.createElement('a'); a.href = site.resume; a.download = ''; a.click() }
   const link = (u: string) => () => window.open(u, '_blank', 'noopener')
@@ -233,7 +238,7 @@ export default function Desktop(p: DesktopProps) {
         <Dock items={[
           { label: 'Resume', cls: 'i-resume', icon: <ResumeIcon />, running: win !== 'closed', run: showResume },
           { label: 'Terminal', cls: 'i-dark', icon: <TermIcon />, running: terminalOpen, run: openTerm },
-          { label: 'Mail', cls: 'i-mail', icon: <MailIcon />, href: `mailto:${site.email}` },
+          { label: 'Mail', cls: 'i-mail', icon: <MailIcon />, run: contact },
           null,
           { label: 'GitHub', cls: 'i-dark', icon: <Github size={26} />, href: site.github },
           ...(site.linkedin ? [{ label: 'LinkedIn', cls: 'i-in', icon: <LinkedIn size={24} />, href: site.linkedin }] : []),
