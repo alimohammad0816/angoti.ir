@@ -226,7 +226,7 @@ export function QuickLook({ item, live, onClose }: { item: CaseStudy; live: bool
             <Stats items={item.metrics} />
             <dl className="ql-story">
               {item.story.context && <div><dt>Context</dt><dd>{item.story.context}</dd></div>}
-              <div><dt>{item.year.endsWith('now') && item.kind === 'work' ? 'What I do' : 'What I built'}</dt><dd>{item.story.built}</dd></div>
+              <div><dt>{item.year.endsWith('— now') ? 'What I do' : 'What I built'}</dt><dd>{item.story.built}</dd></div>
               {item.story.result && <div><dt>Result</dt><dd>{item.story.result}</dd></div>}
             </dl>
             <Chips items={item.tech} />

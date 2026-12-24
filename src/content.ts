@@ -29,8 +29,8 @@ export const site = {
   stack: ['Python', 'FastAPI', 'Laravel', 'PostgreSQL', 'Docker'],
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
-  bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
-  highlights: ['Founder of BeePlan', '6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
+  bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
+  highlights: ['Founder of BeePlan', 'CEO of AAGP', '6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
   // Leave a link empty and it disappears from the dock and the hire tab.
@@ -71,6 +71,38 @@ export const jobs: Job[] = [
     },
     tech: ['Python', 'FastAPI', 'JavaScript', 'Next.js', 'Three.js', 'PostgreSQL', 'PostGIS', 'DevOps', 'MLOps'],
     links: { live: 'https://geodad.tech/' },
+  },
+  {
+    slug: 'aagp', name: 'AAGP', kind: 'company', role: 'Founder, CEO & Chairman of the Board', year: 'Mar 2026 — now',
+    tagline: 'Andish Afzar Gostar Pars',
+    summary: 'Andish Afzar Gostar Pars (AAGP), based in Tehran.',
+    bullets: ['Founded the company and lead it as chief executive officer and chairman of the board.'],
+    metrics: [],
+    story: { built: 'Founder of Andish Afzar Gostar Pars, leading the company as chief executive officer and chairman of the board.' },
+    tech: ['Business ownership', 'Start-up leadership', 'Start-up management', 'Early-stage ventures'],
+  },
+  {
+    slug: 'beeplan-founder', name: 'BeePlan', kind: 'product', role: 'Founder', year: 'Mar 2026 — now',
+    tagline: 'Project and business management platform for Persian-speaking teams',
+    cover: '/projects/beeplan.webp',
+    summary: 'My own product: an online project and business management platform, live at beeplan.ir.',
+    bullets: ['Founded BeePlan and lead it as its owner.', 'Kanban, sprints, time tracking, goals, reports and reminders in one Persian workspace.'],
+    metrics: [],
+    story: {
+      context: 'Teams scatter their work across chats, spreadsheets and calendars. BeePlan brings it into one Persian workspace.',
+      built: 'Founder and owner of the product. The features are described under Projects.',
+    },
+    tech: ['Business ownership', 'Start-up leadership', 'Start-up management', 'Early-stage ventures'],
+    links: { live: 'https://beeplan.ir/' },
+  },
+  {
+    slug: 'tehran-health', name: 'Tehran Health Complex', kind: 'work', role: 'Software Engineer', year: 'Mar — Apr 2026',
+    tagline: 'Part-time, remote software engineering in Python',
+    summary: 'Tehran Health Complex (مجتمع سلامت تهران).',
+    bullets: ['Worked part-time and remotely as a software engineer, using Python.'],
+    metrics: [],
+    story: { built: 'Part-time, remote software engineering work in Python for Tehran Health Complex (مجتمع سلامت تهران).' },
+    tech: ['Python'],
   },
   {
     slug: 'mapir', name: 'MapIR', kind: 'work', role: 'Backend Developer', year: '2024 — 2026',
@@ -243,6 +275,7 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Data', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Oracle', 'InfluxDB', 'Elasticsearch', 'RabbitMQ'] },
   { group: 'Practices', items: ['Microservices', 'Design patterns', 'SOLID', 'DRY', 'KISS', 'Refactoring', 'Unit testing', 'Agile & Scrum', 'DevOps', 'MLOps'] },
   { group: 'Infra & Tools', items: ['Linux', 'Docker', 'Docker Compose', 'Nginx', 'OpenResty', 'Git', 'GitLab CI/CD', 'Grafana', 'REST', 'GraphQL'] },
+  { group: 'Leadership', items: ['Business ownership', 'Start-up leadership', 'Start-up management', 'Early-stage ventures'] },
 ]
 
 export const sections = ['about', 'experience', 'projects', 'skills', 'hire'] as const
