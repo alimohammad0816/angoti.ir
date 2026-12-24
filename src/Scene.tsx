@@ -5,33 +5,48 @@ import * as THREE from 'three'
 
 const { damp, clamp, degToRad } = THREE.MathUtils
 
-/* ── Laptop, built from primitives (no external model) ─────── */
+/* ── MacBook Air M2 in Midnight, built from primitives ──────────
+   Real size 30.41 × 21.5 × 1.13 cm; one unit here is 0.854 cm. */
 const W = 35.6
-const D = 24.8
+const D = 25.17
+const BASE_T = 0.86
+const TOP = 1.2 // y of the deck
+const MIDNIGHT = '#333d4d'
 const TILT = -0.349
 const HINGE_Z = -12.9
 const SCREEN_W = 34.4
 const SCREEN_H = 22.24
 
 type Key = { x: number; z: number; w: number; d: number; label: string }
+const KEYS_W = 32.2
+const ROW = 2.21
+const KEY_Z = -10.05
+const GAP = 0.27
 function keyLayout(): Key[] {
   const rows: [string, number][][] = [
-    [['esc', 1.5], ...Array.from({ length: 12 }, (_, i) => [`F${i + 1}`, 1] as [string, number]), ['', 1]],
+    [['esc', 1.5], ...Array.from({ length: 12 }, (_, i) => [`F${i + 1}`, 1] as [string, number]), ['touchid', 1]],
     [...'`1234567890-='].map((c) => [c, 1] as [string, number]).concat([['delete', 1.5]]),
     [['tab', 1.5], ...[...'QWERTYUIOP[]\\'].map((c) => [c, 1] as [string, number])],
     [['caps', 1.75], ...[..."ASDFGHJKL;'"].map((c) => [c, 1] as [string, number]), ['return', 1.75]],
     [['shift', 2.25], ...[...'ZXCVBNM,./'].map((c) => [c, 1] as [string, number]), ['shift', 2.25]],
     [['fn', 1], ['⌃', 1], ['⌥', 1], ['⌘', 1.25], ['', 5], ['⌘', 1.25], ['⌥', 1], ['◀', 1], ['▲▼', 1], ['▶', 1]],
   ]
-  const total = 27, gap = 0.24, depth = 1.62
+  const d = ROW - GAP
+  const half = (d - 0.1) / 2
   const keys: Key[] = []
   rows.forEach((row, r) => {
     const units = row.reduce((s, k) => s + k[1], 0)
-    let x = -total / 2
+    const z = KEY_Z + r * ROW
+    const up = z - (d - half) / 2, down = z + (d - half) / 2
+    let left = -KEYS_W / 2
     for (const [label, u] of row) {
-      const w = (u / units) * total
-      keys.push({ x: x + w / 2, z: -10.1 + r * (depth + gap), w: w - gap, d: depth, label })
-      x += w
+      const cell = (u / units) * KEYS_W
+      const x = left + cell / 2, w = cell - GAP
+      // the arrow keys are half height, in an inverted T
+      if (label === '▲▼') keys.push({ x, z: up, w, d: half, label: '▲' }, { x, z: down, w, d: half, label: '▼' })
+      else if (label === '◀' || label === '▶') keys.push({ x, z: down, w, d: half, label })
+      else keys.push({ x, z, w, d, label })
+      left += cell
     }
   })
   return keys
@@ -39,38 +54,50 @@ function keyLayout(): Key[] {
 
 function Keyboard() {
   const keys = useMemo(keyLayout, [])
+  const wellD = ROW * 6 + 0.12
+  const wellZ = KEY_Z + ROW * 2.5
   const legends = useMemo(() => {
-    const px = 60, w = 28, h = 11.6
+    const px = 56
     const c = document.createElement('canvas')
-    c.width = w * px
-    c.height = h * px
+    c.width = Math.round(KEYS_W * px)
+    c.height = Math.round(wellD * px)
     const g = c.getContext('2d')!
-    g.fillStyle = '#d9d9e0'
+    g.fillStyle = g.strokeStyle = '#d9d9e0'
     g.textAlign = 'center'
     g.textBaseline = 'middle'
     for (const k of keys) {
-      g.font = `500 ${k.label.length > 1 ? 26 : 40}px Inter, system-ui, sans-serif`
-      g.fillText(k.label, (k.x + w / 2) * px, (k.z + 11.2) * px)
+      const x = (k.x + KEYS_W / 2) * px, y = (k.z - wellZ + wellD / 2) * px
+      if (k.label === 'touchid') {
+        g.lineWidth = 2
+        g.globalAlpha = 0.4
+        g.beginPath()
+        g.arc(x, y, 38, 0, Math.PI * 2)
+        g.stroke()
+        g.globalAlpha = 1
+        continue
+      }
+      g.font = `500 ${'▲▼◀▶'.includes(k.label) ? 20 : k.label.length > 1 ? 25 : 42}px Inter, system-ui, sans-serif`
+      g.fillText(k.label, x, y)
     }
     const t = new THREE.CanvasTexture(c)
     t.colorSpace = THREE.SRGBColorSpace
     t.anisotropy = 8
-    return { t, w, h, z: h / 2 - 11.2 }
-  }, [keys])
+    return t
+  }, [keys, wellD, wellZ])
   return (
     <group>
-      <mesh position={[0, 1.205, -5.4]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[27.7, 11.5]} />
-        <meshStandardMaterial color="#0b0b0e" roughness={0.9} />
+      <mesh position={[0, TOP + 0.005, wellZ]} rotation-x={-Math.PI / 2}>
+        <shapeGeometry args={[slab(KEYS_W + 0.1, wellD, 0.35)]} />
+        <meshStandardMaterial color="#07080b" roughness={0.9} />
       </mesh>
       {keys.map((k, i) => (
-        <RoundedBox key={i} args={[k.w, 0.22, k.d]} radius={0.09} smoothness={2} position={[k.x, 1.3, k.z]}>
-          <meshStandardMaterial color="#1b1b20" roughness={0.62} />
+        <RoundedBox key={i} args={[k.w, 0.18, k.d]} radius={0.08} smoothness={2} position={[k.x, TOP + 0.08, k.z]}>
+          <meshStandardMaterial color="#14151a" roughness={0.6} />
         </RoundedBox>
       ))}
-      <mesh position={[0, 1.418, legends.z]} rotation-x={-Math.PI / 2}>
-        <planeGeometry args={[legends.w, legends.h]} />
-        <meshBasicMaterial map={legends.t} transparent depthWrite={false} opacity={0.85} />
+      <mesh position={[0, TOP + 0.178, wellZ]} rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[KEYS_W, wellD]} />
+        <meshBasicMaterial map={legends} transparent depthWrite={false} opacity={0.85} />
       </mesh>
     </group>
   )
@@ -96,57 +123,53 @@ function Slab({ w, h, t, r, bevel = 0.12, children }: { w: number; h: number; t:
   }, [w, h, t, r, bevel])
   return <mesh geometry={geo}>{children}</mesh>
 }
-function Speaker({ x }: { x: number }) {
-  const tex = useMemo(() => {
-    const c = document.createElement('canvas')
-    c.width = 64
-    c.height = 384
-    const g = c.getContext('2d')!
-    g.fillStyle = '#50505a'
-    for (let y = 3; y < 384; y += 6) for (let i = 3; i < 64; i += 6) g.fillRect(i, y, 2, 2)
-    return new THREE.CanvasTexture(c)
-  }, [])
+/** An opening on the side of the base: `len` along the edge, `h` tall. */
+function Port({ side, z, len, h }: { side: 1 | -1; z: number; len: number; h: number }) {
   return (
-    <mesh position={[x, 1.206, -5.4]} rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[1.9, 11.4]} />
-      <meshBasicMaterial map={tex} transparent opacity={0.7} />
+    <mesh position={[side * (W / 2 + 0.006), TOP - BASE_T / 2, z]} rotation-y={(side * Math.PI) / 2}>
+      <shapeGeometry args={[slab(len, h, h / 2 - 0.01)]} />
+      <meshBasicMaterial color="#050608" />
     </mesh>
   )
 }
 
 function Laptop({ screen, screenRef }: { screen: ReactNode; screenRef: RefObject<THREE.Group | null> }) {
-  const alu = <meshStandardMaterial color="#d9dae0" metalness={0.5} roughness={0.38} />
+  const alu = <meshStandardMaterial color={MIDNIGHT} metalness={0.6} roughness={0.4} />
   return (
     <group>
       {/* base */}
-      <group position={[0, 0.65, HINGE_Z + D / 2 + 0.3]} rotation-x={-Math.PI / 2}>
-        <Slab w={W} h={D} t={1.1} r={1.5} bevel={0.16}>{alu}</Slab>
+      <group position={[0, TOP - BASE_T / 2, HINGE_Z + D / 2 + 0.3]} rotation-x={-Math.PI / 2}>
+        <Slab w={W} h={D} t={BASE_T} r={1.4} bevel={0.14}>{alu}</Slab>
       </group>
       <Keyboard />
-      <Speaker x={-15.5} />
-      <Speaker x={15.5} />
+      {/* left: MagSafe and two USB-C ports; right: headphone jack */}
+      <Port side={-1} z={-9.6} len={1.9} h={0.34} />
+      <Port side={-1} z={-7.1} len={1.06} h={0.34} />
+      <Port side={-1} z={-5.2} len={1.06} h={0.34} />
+      <Port side={1} z={-9.6} len={0.42} h={0.42} />
       {/* trackpad: a dark hairline with a slightly smoother plate on top */}
-      <mesh position={[0, 1.203, 6.6]} rotation-x={-Math.PI / 2}>
-        <shapeGeometry args={[slab(15.3, 9.5, 0.5)]} />
-        <meshBasicMaterial color="#74757e" />
+      <mesh position={[0, TOP + 0.003, 7.45]} rotation-x={-Math.PI / 2}>
+        <shapeGeometry args={[slab(15.1, 9.2, 0.55)]} />
+        <meshBasicMaterial color="#0d1016" />
       </mesh>
-      <mesh position={[0, 1.208, 6.6]} rotation-x={-Math.PI / 2}>
-        <shapeGeometry args={[slab(15.2, 9.4, 0.46)]} />
-        <meshStandardMaterial color="#d6d7dd" metalness={0.5} roughness={0.36} />
+      <mesh position={[0, TOP + 0.008, 7.45]} rotation-x={-Math.PI / 2}>
+        <shapeGeometry args={[slab(14.98, 9.08, 0.5)]} />
+        <meshStandardMaterial color="#36404f" metalness={0.55} roughness={0.36} />
       </mesh>
-      {/* finger notch */}
-      <RoundedBox args={[5, 0.34, 0.5]} radius={0.16} position={[0, 1.08, HINGE_Z + D + 0.14]}>
-        <meshStandardMaterial color="#8d8e97" metalness={0.7} roughness={0.4} />
-      </RoundedBox>
+      {/* finger scoop in the front edge */}
+      <mesh position={[0, TOP + 0.006, HINGE_Z + D + 0.02]} rotation-x={-Math.PI / 2}>
+        <shapeGeometry args={[slab(5, 0.36, 0.17)]} />
+        <meshStandardMaterial color="#141a24" metalness={0.6} roughness={0.5} />
+      </mesh>
       {/* hinge */}
       <mesh position={[0, 1.02, HINGE_Z + 0.05]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.42, 0.42, 29, 20]} />
-        <meshStandardMaterial color="#111114" roughness={0.5} metalness={0.4} />
+        <cylinderGeometry args={[0.4, 0.4, 30, 20]} />
+        <meshStandardMaterial color="#0c0f15" roughness={0.5} metalness={0.4} />
       </mesh>
       {/* lid */}
       <group ref={screenRef} position={[0, 12.05, -16.95]} rotation-x={TILT}>
         <group position={[0, 0, -0.34]}>
-          <Slab w={W} h={23.6} t={0.46} r={1.2} bevel={0.1}>{alu}</Slab>
+          <Slab w={W} h={23.6} t={0.44} r={1.2} bevel={0.1}>{alu}</Slab>
         </group>
         <mesh position={[0, 0, -0.1]}>
           <shapeGeometry args={[slab(W - 0.16, 23.44, 1.15)]} />
