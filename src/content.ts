@@ -166,7 +166,7 @@ export const education = [
 ]
 
 /** The first `featuredCount` projects get the large cards. */
-export const featuredCount = 4
+export const featuredCount = 5
 export const projects: CaseStudy[] = [
   {
     slug: 'portal', name: 'Portal', kind: 'open source', role: 'Author', year: '2026',
@@ -193,6 +193,19 @@ export const projects: CaseStudy[] = [
     },
     tech: ['Next.js', 'React', 'Material UI', 'PWA'],
     links: { live: 'https://beeplan.ir/' },
+  },
+  {
+    slug: 'geodad-website', name: 'Geodad Website', kind: 'live website', role: 'Developer', year: '2026',
+    tagline: 'A geomatics company website with a 3D tour of its projects',
+    cover: '/projects/geodad.webp',
+    metrics: [],
+    story: {
+      context: 'Geodad has worked in geomatics since 1998. The site presents its services and projects through real spatial data.',
+      built: 'A website in Persian, Arabic and English that opens on a 3D point-cloud map of Iran, plus a scroll-driven 3D tour through twelve projects, including mines, a tunnel and a Sasanian rock relief.',
+      result: 'Live at geodad.tech.',
+    },
+    tech: ['Astro', 'Three.js', 'JavaScript', 'WebGL'],
+    links: { live: 'https://geodad.tech/en/' },
   },
   {
     slug: 'outernet', name: 'Outernet Download Manager', kind: 'open source', role: 'Author', year: '2026',
