@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment, Html, Lightformer, RoundedBox } from '@react-three/drei'
 import * as THREE from 'three'
@@ -309,15 +309,36 @@ function Ready({ onReady }: { onReady: () => void }) {
   return null
 }
 
+/** Whole, even pixels. Safari rounds the box of a 3D-transformed element, and the scene enlarges that
+    fraction of a pixel about 14 times: on iPhones, whose page height is often fractional, the screen slid off its frame. */
+function useWholeSize() {
+  const box = useRef<HTMLDivElement>(null)
+  const [size, setSize] = useState<{ width: number; height: number }>()
+  useLayoutEffect(() => {
+    const el = box.current!
+    const even = (n: number) => Math.ceil(n / 2) * 2
+    const read = () => {
+      const r = el.getBoundingClientRect(), width = even(r.width), height = even(r.height)
+      setSize((s) => (s?.width === width && s.height === height ? s : { width, height }))
+    }
+    read()
+    const watch = new ResizeObserver(read)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [])
+  return [box, size] as const
+}
+
 export default function Scene({ paused, onReady, ...rig }: SceneProps) {
   const [hidden, setHidden] = useState(document.hidden)
+  const [box, size] = useWholeSize()
   useEffect(() => {
     const f = () => setHidden(document.hidden)
     document.addEventListener('visibilitychange', f)
     return () => document.removeEventListener('visibilitychange', f)
   }, [])
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 30, 150], fov: 35, near: 1 }} frameloop={paused || hidden ? 'never' : 'always'}>
+    <div ref={box} style={{ position: 'absolute', inset: 0 }}>{size && <div style={size}><Canvas dpr={[1, 1.5]} camera={{ position: [0, 30, 150], fov: 35, near: 1 }} frameloop={paused || hidden ? 'never' : 'always'}>
       <directionalLight position={[-20, 40, 40]} intensity={1.9} />
       {rig.phone && <directionalLight position={[50, 20, 25]} intensity={2.2} />}
       <Rig key={rig.phone ? 'phone' : 'laptop'} {...rig} />
@@ -330,6 +351,6 @@ export default function Scene({ paused, onReady, ...rig }: SceneProps) {
       </Environment>
       <ContactShadows key={`${rig.ready}${!!rig.phone}`} frames={rig.ready ? 120 : 1} resolution={256} position={[0, rig.phone ? -13 : -4, 0]} opacity={0.45} scale={90} blur={1.8} far={25} />
       <Ready onReady={onReady} />
-    </Canvas>
+    </Canvas></div>}</div>
   )
 }
