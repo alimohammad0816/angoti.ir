@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { availability, jobs, music, projects, site, skills } from './content'
+import { availability, jobs, playlist, projects, site, skills } from './content'
 import { at, home, type FsNode } from './fs'
-import { Check, Chevron, Close, Out } from './icons'
+import { Check, Chevron, Close, Copy, Out, Pause, Play, Skip } from './icons'
+import { copy, useMenu, visitTab } from './Menu'
+import { songLists } from './music'
 import { appName, claudeMark, type AppId } from './AppIcons'
 
 type Frame = { bar: object; traffic: ReactNode }
@@ -217,15 +219,97 @@ export function Telegram({ frame, contact }: { frame: Frame; contact: () => void
   )
 }
 
-/* ── Spotify: the official player ── */
+/* ── Spotify: my playlist, sorted into lists. Spotify's own player (its iFrame API) plays the songs ── */
+type Player = { loadUri: (uri: string) => void; play: () => void; togglePlay: () => void; destroy: () => void; addListener: (e: string, f: (e: { data: { isPaused: boolean; position: number; duration: number } }) => void) => void }
+type SpotifyApi = { createController: (el: HTMLElement, o: object, done: (c: Player) => void) => void }
+let spotify: Promise<SpotifyApi> | undefined
+const loadSpotify = () => (spotify ??= new Promise<SpotifyApi>((ok, no) => {
+  (window as unknown as { onSpotifyIframeApiReady: (a: SpotifyApi) => void }).onSpotifyIframeApiReady = ok
+  const s = document.createElement('script')
+  s.src = 'https://open.spotify.com/embed/iframe-api/v1'
+  s.onerror = no
+  setTimeout(no, 12_000)
+  document.head.append(s)
+}).catch((e) => { spotify = undefined; throw e }))
+const length = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+const songUrl = (id: string) => `https://open.spotify.com/track/${id}`
 export function Spotify({ frame, theme }: { frame: Frame; theme: 'dark' | 'light' }) {
   const [on, setOn] = useState(0)
+  const [now, setNow] = useState<{ list: number; i: number } | null>(null)
+  const [paused, setPaused] = useState(true)
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading')
+  const [tries, setTries] = useState(0)
+  const slot = useRef<HTMLDivElement>(null)
+  const body = useRef<HTMLDivElement>(null)
+  const player = useRef<Player | null>(null)
+  const menu = useMenu()
+  const list = songLists[on]
+  const play = (l: number, i: number) => {
+    const song = songLists[l].songs[i]
+    if (!song || !player.current) return
+    if (now?.list === l && now.i === i) return player.current.togglePlay()
+    setNow({ list: l, i })
+    player.current.loadUri(`spotify:track:${song[0]}`)
+    player.current.play()
+  }
+  const step = (d: number) => { if (now) { const n = songLists[now.list].songs.length; play(now.list, (now.i + d + n) % n) } }
+  const latest = useRef(step)
+  latest.current = step
+  useEffect(() => {
+    let gone = false
+    setState('loading')
+    loadSpotify().then((api) => {
+      if (gone || !slot.current) return
+      const el = slot.current.appendChild(document.createElement('div'))
+      api.createController(el, { uri: `spotify:track:${songLists[0].songs[0][0]}`, width: '100%', height: 80, theme: theme === 'dark' ? 'dark' : undefined }, (c) => {
+        if (gone) return c.destroy()
+        player.current = c
+        let far = 0 // how far the song got. Finished: at its very end, or paused near it or back at 0
+        c.addListener('ready', () => setState('ready'))
+        c.addListener('playback_update', ({ data: { isPaused, position, duration } }) => {
+          setPaused(isPaused)
+          const over = duration > 0 && far > duration - 2500 && (position >= duration || (isPaused && (position > duration - 1500 || position === 0)))
+          far = over ? 0 : isPaused ? far : position
+          if (over) latest.current(1)
+        })
+      })
+    }).catch(() => { if (!gone) setState('failed') })
+    return () => { gone = true; player.current?.destroy(); player.current = null; slot.current?.replaceChildren() }
+  }, [tries])
+  useEffect(() => { body.current?.scrollTo(0, 0) }, [on])
+  const minutes = Math.round(list.songs.reduce((n, s) => n + s[3], 0) / 60)
+  const here = now?.list === on
   return (
-    <div className="spotify window-main">
-      <div className="toolbar" {...frame.bar}>{frame.traffic}<span className="toolbar-title">Spotify</span></div>
-      <div className="sp-lists" role="tablist">{music.map((m, i) => <button key={m.url} role="tab" aria-selected={i === on} onClick={() => setOn(i)}>{m.name}</button>)}</div>
-      <div className="s-page"><iframe key={on} src={`${music[on].url.replace('spotify.com/', 'spotify.com/embed/')}?theme=${theme === 'dark' ? 0 : 1}`} title={`${music[on].name} on Spotify`} allow="autoplay; clipboard-write; encrypted-media; fullscreen" loading="lazy" /></div>
-      <p className="sp-note">Music plays from Spotify. Without signing in there you hear previews.</p>
+    <div className="spotify" onKeyDown={keepKeys}>
+      <aside className="sidebar">
+        <div className="sidebar-top" {...frame.bar}>{frame.traffic}</div>
+        <span className="side-label">Playlists</span>
+        <nav className="tabs" aria-label="Playlists" data-scroll>{songLists.map((l, i) => <button key={l.name} className={`tab${i === on ? ' active' : ''}`} aria-current={i === on || undefined} onClick={() => setOn(i)}><i className="sp-art" style={{ ['--h' as string]: l.hue }}>♪</i>{l.name}</button>)}</nav>
+      </aside>
+      <div className="window-main">
+        <div className="toolbar" {...frame.bar}><span className="toolbar-title">Spotify</span><a className="glass-btn" href={playlist} target="_blank" rel="noreferrer" aria-label="Open the full playlist on Spotify"><Out size={16} /></a></div>
+        <div className="sp-body" ref={body} data-scroll>
+          <header className="sp-head"><i className="sp-art" style={{ ['--h' as string]: list.hue }}>♪</i><div><h2>{list.name}</h2><p>{list.about}</p><p>{list.songs.length} songs, {minutes} min</p></div>
+            <button className="sp-play" disabled={state !== 'ready'} aria-label={here && !paused ? 'Pause' : `Play ${list.name}`} onClick={() => (here ? player.current?.togglePlay() : play(on, 0))}>{here && !paused ? <Pause /> : <Play />}</button></header>
+          <ol className="sp-songs">
+            {list.songs.map(([id, title, artists, seconds], i) => {
+              const live = here && now?.i === i
+              return (
+                <li key={id}><button className={live ? 'on' : ''} aria-current={live || undefined} disabled={state !== 'ready'} onClick={() => play(on, i)}
+                  onContextMenu={(e) => menu.open(e, [{ label: live && !paused ? 'Pause' : 'Play', run: state === 'ready' ? () => play(on, i) : undefined }, null, { label: 'Open in Spotify', icon: <Out />, run: () => visitTab(songUrl(id)) }, { label: 'Copy Song Link', icon: <Copy />, run: () => copy(songUrl(id)) }])}>
+                  <span className="sp-n">{live && !paused ? <i className="sp-bars"><b /><b /><b /></i> : i + 1}</span><span className="sp-title" dir="auto"><strong>{title}</strong><span>{artists}</span></span><time>{length(seconds)}</time></button></li>
+              )
+            })}
+          </ol>
+        </div>
+        <div className="sp-foot">
+          {state === 'failed' ? <p>Spotify's player did not load. <button onClick={() => setTries(tries + 1)}>Try again</button> or <a href={playlist} target="_blank" rel="noreferrer">open the playlist on Spotify</a>.</p> : <>
+            <button aria-label="Previous song" disabled={!now} onClick={() => step(-1)}><Skip style={{ rotate: '180deg' }} /></button>
+            <div className="sp-player" ref={slot} />
+            <button aria-label="Next song" disabled={!now} onClick={() => step(1)}><Skip /></button></>}
+        </div>
+        {state !== 'failed' && <p className="sp-note">{state === 'loading' ? 'Loading Spotify’s player…' : 'Without signing in to Spotify you hear short previews.'}</p>}
+      </div>
     </div>
   )
 }

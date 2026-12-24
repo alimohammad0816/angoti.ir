@@ -54,3 +54,6 @@ export const Copy = (p: P) => <I {...p}><rect x="8.500" y="8.500" width="11.500"
 export const Info = (p: P) => <I {...p}><circle cx="12" cy="12" r="8.500" /><path d="M12 11v5M12 8v.1" /></I>
 export const Pencil = (p: P) => <I {...p}><path d="m4.500 19.500 1-4L16 5l3 3L8.500 18.500Z" /></I>
 export const Trash = (p: P) => <I {...p}><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500" /></I>
+export const Play = (p: P) => <I {...p}><path d="M8 5.500v13l10.500-6.500Z" fill="currentColor" /></I>
+export const Pause = (p: P) => <I {...p} strokeWidth={4}><path d="M8.500 6.500v11M15.500 6.500v11" /></I>
+export const Skip = (p: P) => <I {...p}><path d="M6 6v12l9-6Z" fill="currentColor" /><path d="M18 6v12" /></I>

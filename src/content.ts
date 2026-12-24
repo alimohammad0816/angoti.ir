@@ -367,12 +367,8 @@ export const bookmarks: { name: string; url: string; hue: number; cover?: string
   { name: 'LinkedIn', url: 'https://www.linkedin.com/in/ali-angoti-173b61415', hue: 205 },
 ]
 
-/** Playlists in the Spotify window: any open.spotify.com playlist, album or track link. */
-export const music = [
-  { name: 'Coding Mode', url: 'https://open.spotify.com/playlist/37i9dQZF1DX5trt9i14X7j' },
-  { name: 'Deep Focus', url: 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ' },
-  { name: 'lofi beats', url: 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn' },
-]
+/** The playlist behind the Spotify window. Its songs, sorted into lists, are in music.ts. */
+export const playlist = 'https://open.spotify.com/playlist/2fdKCgkfMbsPSNIAXeDsNZ'
 
 export const sections = ['about', 'experience', 'projects', 'skills', 'hire'] as const
 export type Section = (typeof sections)[number]
