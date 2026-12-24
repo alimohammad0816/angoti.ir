@@ -40,9 +40,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .loading-sub { font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); transition: opacity .3s; }
 .loading-counter { position: absolute; right: 30px; bottom: 14px; opacity: .12; font: 600 clamp(70px, 13vw, 150px)/1 var(--head); font-variant-numeric: tabular-nums; transition: opacity .3s; }
 .loading.exit { pointer-events: none; }
-.loading.exit .loading-letter { animation: letter-out .4s cubic-bezier(.7, 0, .84, 0) calc(var(--i) * 14ms) both; }
+.loading.exit .loading-letter { animation: letter-out .3s cubic-bezier(.7, 0, .84, 0) calc(var(--i) * 10ms) both; }
 .loading.exit :is(.loading-line, .loading-sub, .loading-counter) { opacity: 0; }
-.loading.exit .loading-panel { transition: transform .7s cubic-bezier(.76, 0, .24, 1) .25s; }
+.loading.exit .loading-panel { transition: transform .6s cubic-bezier(.76, 0, .24, 1) .12s; }
 .loading.exit .top { transform: translateY(-101%); } .loading.exit .bottom { transform: translateY(101%); }
 
 /* heads-up display */

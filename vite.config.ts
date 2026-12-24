@@ -25,4 +25,14 @@ function contentPlugin(): Plugin {
   }
 }
 
-export default defineConfig({ plugins: [react(), contentPlugin()], build: { chunkSizeWarningLimit: 1200 } })
+/** Fetches the 3D scene alongside the main script instead of after it has run. */
+const preloadScene = (): Plugin => ({
+  name: 'preload-scene',
+  transformIndexHtml: {
+    order: 'post',
+    handler: (_, { bundle }) => Object.values(bundle ?? {}).flatMap((c) => c.type === 'chunk' && c.facadeModuleId?.endsWith('/src/Scene.tsx')
+      ? [{ tag: 'link', attrs: { rel: 'modulepreload', crossorigin: true, href: `/${c.fileName}` }, injectTo: 'head' as const }] : []),
+  },
+})
+
+export default defineConfig({ plugins: [react(), contentPlugin(), preloadScene()], build: { chunkSizeWarningLimit: 1200 } })

@@ -32,21 +32,24 @@ function usePhone() {
 const store = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 
-function Loading({ done, onExit }: { done: boolean; onExit: () => void }) {
+/** Counts up while the scene loads. Once it is there: at least long enough for the name to appear, then no more waiting. */
+function Loading({ done, onOpen, onExit }: { done: boolean; onOpen: () => void; onExit: () => void }) {
   const [n, setN] = useState(0)
   const [exit, setExit] = useState(false)
+  const born = useRef(performance.now())
   useEffect(() => {
     const t0 = performance.now()
     const id = setInterval(() => {
-      const ceiling = done ? 100 : 88
-      setN((v) => Math.min(ceiling, Math.max(v, Math.round(((performance.now() - t0) / (done ? 700 : 1300)) * 100))))
+      const now = performance.now(), least = (now - born.current) / 1100
+      const at = done ? Math.min(least, Math.max(n / 100, (now - t0) / 250)) : Math.min(0.88, least)
+      setN((v) => Math.min(100, Math.max(v, Math.round(at * 100))))
     }, 40)
     return () => clearInterval(id)
   }, [done])
   useEffect(() => {
     if (n < 100) return
-    const a = setTimeout(() => setExit(true), 250)
-    const b = setTimeout(onExit, 1150)
+    const a = setTimeout(() => { setExit(true); onOpen() }, 80)
+    const b = setTimeout(onExit, 830)
     return () => { clearTimeout(a); clearTimeout(b) }
   }, [n >= 100])
   return (
@@ -74,6 +77,7 @@ export default function App() {
   const [settled, setSettled] = useState(false) // overlay fully covers the scene
   const [sceneReady, setSceneReady] = useState(!webgl)
   const [loading, setLoading] = useState(webgl)
+  const [open, setOpen] = useState(!webgl) // the loading screen has begun to part
   const [terminal, setTerminal] = useState(false)
   const [search, setSearch] = useState(false)
   const phone = usePhone()
@@ -223,7 +227,7 @@ export default function App() {
   const footer = mode === 'scroll' ? 'keep scrolling for the next section' : coarse ? 'tap the menu bar icon to go back' : 'use ← → arrow keys to browse · esc to leave'
 
   return (
-    <div className={`page${loading ? '' : ' is-ready'}`} ref={page}>
+    <div className={`page${open ? ' is-ready' : ''}`} ref={page}>
       <div className="vignette" />
       {webgl && (
         <div className="stage" onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, items: [
@@ -232,7 +236,7 @@ export default function App() {
           { label: 'Download resume.pdf', icon: <Download />, run: () => save(site.resume) }, { label: 'Hire Me…', run: () => goSection('hire') },
         ] }) }}>
           <Suspense fallback={null}>
-            <Scene ready={!loading} zoom={zoom} paused={settled && !loading} reducedMotion={reduced} onReady={() => setSceneReady(true)}
+            <Scene ready={open} zoom={zoom} paused={settled && !loading} reducedMotion={reduced} onReady={() => setSceneReady(true)}
               phone={phone ? site.iphone : null}
               screen={
                 <div className={`screen-content${phone ? ' on-phone' : ''}`}>
@@ -275,7 +279,7 @@ export default function App() {
       )}
       {ctx && <div className="site-menu"><ContextMenu key={`${ctx.x} ${ctx.y}`} menu={ctx} close={() => setCtx(null)} /></div>}
       {search && <Spotlight commands={commands} onClose={() => setSearch(false)} />}
-      {loading && <Loading done={sceneReady} onExit={() => setLoading(false)} />}
+      {loading && <Loading done={sceneReady} onOpen={() => setOpen(true)} onExit={() => setLoading(false)} />}
     </div>
   )
 }

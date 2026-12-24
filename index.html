@@ -17,9 +17,11 @@
     <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <!-- fonts load in the background: "print" keeps them from holding up the first paint -->
+    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
     <style>
       #resume-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .no-js .boot, .no-app .boot { display: none; }
       .no-js #resume-text, .no-app #resume-text {
         position: fixed; inset: 0; width: auto; height: auto; overflow: auto; clip-path: none;
         padding: 4rem max(1.5rem, calc(50vw - 23rem)); color: #e8e8ef; background: #0a0a10; font: 1rem/1.7 Inter, system-ui, sans-serif;
@@ -37,11 +39,12 @@
   </head>
   <body>
     <main id="resume-text">%resume%</main>
-    <div id="root"></div>
+    <!-- the first frame of the loading screen, until the app takes over -->
+    <div id="root"><div class="loading boot" aria-hidden="true"><div class="loading-panel top"></div><div class="loading-panel bottom"></div><div class="loading-center"><div class="loading-title" style="visibility:hidden">%name%</div><div class="loading-line"></div><div class="loading-sub">portfolio</div></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
     <script>
       setTimeout(function () {
-        if (!document.getElementById('root').firstChild) document.documentElement.classList.add('no-app')
+        if (document.querySelector('.boot')) document.documentElement.classList.add('no-app')
       }, 8000)
     </script>
   </body>
