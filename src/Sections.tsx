@@ -61,7 +61,7 @@ function Projects({ open }: { open: Open }) {
   return (
     <section className="section projects">
       <h2 className="section-title">Projects</h2>
-      <p className="section-lede">Products, open-source apps, exchanges and bots. Click a card for the details.</p>
+      <p className="section-lede">Products, open-source apps, client systems, exchanges and bots. Click a card for the details.</p>
       {projects.slice(0, featuredCount).map((p, i) => (
         <button className={`feat${i % 2 ? ' flip' : ''}`} key={p.slug} onClick={() => open(p.slug)}>
           <span className="feat-media"><Cover item={p} /></span>
