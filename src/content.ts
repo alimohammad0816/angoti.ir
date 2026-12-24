@@ -117,8 +117,58 @@ export const education = [
 ]
 
 /** The first `featuredCount` projects get the large cards. */
-export const featuredCount = 2
+export const featuredCount = 4
 export const projects: CaseStudy[] = [
+  {
+    slug: 'portal', name: 'Portal', kind: 'open source', role: 'Author', year: '2026',
+    tagline: 'A modern OpenVPN client for Linux, macOS and Windows',
+    cover: '/projects/portal.webp',
+    metrics: [{ value: '3', label: 'platforms' }],
+    story: {
+      context: 'The conveniences of commercial VPN apps for your own .ovpn profiles: one-click locations, split tunneling and a kill switch that apply without reconnecting.',
+      built: 'A privileged Rust daemon that drives OpenVPN, with a Tauri and React desktop app and a command-line client on top. The interface never runs as root, and imported profiles are sanitized so they cannot run code. On Linux, split tunneling by app, domain, IP range or country uses nftables, policy routing and a small DNS forwarder.',
+      result: 'Packages for Debian, Fedora, openSUSE and Arch, a Homebrew cask for macOS and a Windows installer. CI installs the Linux packages on fresh systems before a release is signed and published.',
+    },
+    tech: ['Rust', 'Tauri', 'React', 'TypeScript', 'D-Bus', 'nftables', 'OpenVPN'],
+    links: { github: 'https://github.com/alimohammad0816/portal' },
+  },
+  {
+    slug: 'beeplan', name: 'BeePlan', kind: 'live product', role: 'Full-stack developer', year: 'Live now',
+    tagline: 'Project and business management platform for Persian-speaking teams',
+    cover: '/projects/beeplan.webp',
+    metrics: [],
+    story: {
+      context: 'Teams scatter their work across chats, spreadsheets and calendars. BeePlan brings it into one Persian workspace.',
+      built: 'Kanban boards with custom workflows, sprints, time tracking and estimates, goals and plans, roles and permissions for each organization, and analytic reports. Dates follow the Persian calendar, and reminders arrive in Bale, Telegram and email.',
+      result: 'Live at beeplan.ir with a free plan, and installable on phones as a web app.',
+    },
+    tech: ['Next.js', 'React', 'Material UI', 'PWA'],
+    links: { live: 'https://beeplan.ir/' },
+  },
+  {
+    slug: 'outernet', name: 'Outernet Download Manager', kind: 'open source', role: 'Author', year: '2026',
+    tagline: 'A desktop download manager for files and video streams, with a browser extension',
+    cover: '/projects/outernet.webp',
+    metrics: [],
+    story: {
+      built: 'A Tauri desktop app for Linux and Windows that keeps its queue, settings and history in SQLite, and a Chrome and Firefox extension that hands downloads over through Native Messaging. It reads HLS and DASH streams with a choice of quality, records compatible live streams, and falls back to yt-dlp when a stream needs it.',
+      result: 'Installers for Linux and Windows, built by GitHub Actions.',
+    },
+    tech: ['Rust', 'Tauri', 'React', 'SQLite', 'HLS / DASH', 'Browser extension'],
+    links: { github: 'https://github.com/alimohammad0816/outernet_download_manager' },
+  },
+  {
+    slug: 'liquid-glass', name: 'Liquid Glass Components', kind: 'open source', role: 'Author', year: '2026',
+    tagline: 'Liquid glass UI components for React, with real edge refraction',
+    cover: '/projects/liquid-glass.webp',
+    metrics: [],
+    story: {
+      context: 'Most “glass” interfaces are a blurred, translucent rectangle. Real glass bends light at its rim, catches a highlight and moves with some mass.',
+      built: 'A typed React library with refraction at the edges, a light source that follows the pointer, spring motion, and surfaces that merge like drops of liquid. It supports keyboard and screen reader use, reduced motion, right-to-left layouts, and light and dark themes.',
+    },
+    tech: ['TypeScript', 'React', 'Motion', 'SVG filters', 'CSS'],
+    links: { live: 'https://alimohammad0816.github.io/liquid-glass-components/', github: 'https://github.com/alimohammad0816/liquid-glass-components' },
+  },
   {
     slug: 'wallex', name: 'Wallex Mini App', kind: 'mini app', role: 'Full-stack', year: '2024 — 2025',
     tagline: 'A Telegram Mini App for a cryptocurrency exchange’s airdrop campaign',
@@ -157,6 +207,16 @@ export const projects: CaseStudy[] = [
     story: { built: 'A bot written with python-telegram-bot. Nginx manages unique, secure download links, generated from the visitor’s IP and a soft link to the file.' },
     tech: ['Python', 'python-telegram-bot', 'Nginx'],
   },
+]
+
+/** Smaller repositories, listed under the project cards. */
+export const repos: { name: string; text: string; tech: string }[] = [
+  { name: 'Customer', text: 'Customer and order manager with admin and customer roles', tech: 'Django' },
+  { name: 'flask_blog', text: 'Blog with accounts, sessions and author-only editing', tech: 'Flask' },
+  { name: 'dev-sandboxes', text: 'Ready-to-use development containers with SSH access', tech: 'Docker' },
+  { name: 'python-imdb-api', text: 'Python wrapper for the IMDb API', tech: 'Python' },
+  { name: 'zarinpal', text: 'Python wrapper for the Zarinpal payment gateway', tech: 'Python' },
+  { name: 'systemd-on-wsl2', text: 'Run systemd on Windows Subsystem for Linux 2', tech: 'Shell' },
 ]
 
 export const skills: { group: string; items: string[] }[] = [

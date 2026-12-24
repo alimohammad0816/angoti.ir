@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { availability, education, featuredCount, jobs, projects, services, site, skills, type CaseStudy, type Links, type Section } from './content'
+import { availability, education, featuredCount, jobs, projects, repos, services, site, skills, type CaseStudy, type Links, type Section } from './content'
 import { Arrow, Check, Close, Github, LinkedIn, Out, XLogo } from './icons'
 
 const Chips = ({ items }: { items: string[] }) => <div className="chips">{items.map((t) => <span className="chip" key={t}>{t}</span>)}</div>
@@ -61,7 +61,7 @@ function Projects({ open }: { open: Open }) {
   return (
     <section className="section projects">
       <h2 className="section-title">Projects</h2>
-      <p className="section-lede">Mini apps, exchanges, wallets and bots. Click a card for the details.</p>
+      <p className="section-lede">Products, open-source apps, exchanges and bots. Click a card for the details.</p>
       {projects.slice(0, featuredCount).map((p, i) => (
         <button className={`feat${i % 2 ? ' flip' : ''}`} key={p.slug} onClick={() => open(p.slug)}>
           <span className="feat-media"><Cover item={p} /></span>
@@ -85,6 +85,14 @@ function Projects({ open }: { open: Open }) {
               <Chips items={p.tech.slice(0, 3)} />
             </span>
           </button>
+        ))}
+      </div>
+      <h3 className="sub-title">Also on GitHub</h3>
+      <div className="repo-list">
+        {repos.map((r) => (
+          <a className="repo" key={r.name} href={`${site.github}/${r.name}`} target="_blank" rel="noreferrer">
+            <strong>{r.name}</strong><span>{r.text}</span><i>{r.tech}</i>
+          </a>
         ))}
       </div>
       <a className="gh-all" href={site.github} target="_blank" rel="noreferrer"><Github size={15} /> everything on GitHub</a>
