@@ -9,11 +9,17 @@ import { byTouch, ContextMenu, copy, fieldItems, imageItems, infoItem, linkItems
 import Safari from './Safari'
 import { QuickLook, SectionView } from './Sections'
 import Terminal from './Terminal'
+import { IslandAndStatus, PhoneHome, PhoneWin } from './Phone'
 import { Win, type WinControls, type WinState } from './Windows'
 
 export type DesktopProps = {
   /** false for the small copy rendered on the 3D laptop */
   live: boolean
+  /** the iPhone version, on narrow screens */
+  phone: boolean
+  /** goes up each time something asks for a section of the resume */
+  visit: number
+  setReading: (v: boolean) => void
   theme: 'dark' | 'light'
   section: Section
   detail: string | null
@@ -135,8 +141,8 @@ function useWallpaper() {
 }
 
 export default function Desktop(p: DesktopProps) {
-  const { live, section, goSection, openCase, terminalOpen, setTerminalOpen } = p
-  const [wins, setWins] = useState<Record<App, WinState>>({ resume: 'open', ...CLOSED })
+  const { live, phone, section, goSection, openCase, terminalOpen, setTerminalOpen } = p
+  const [wins, setWins] = useState<Record<App, WinState>>({ resume: phone && !p.visit ? 'closed' : 'open', ...CLOSED })
   const [order, setOrder] = useState<App[]>(['resume']) // back to front
   const [folder, setFolder] = useState<{ path: string[]; n: number }>({ path: [], n: 0 })
   const [page, setPage] = useState({ url: '', n: 0 })
@@ -163,7 +169,29 @@ export default function Desktop(p: DesktopProps) {
   const front = order.findLast((a) => stateOf(a) === 'open')
   const raise = (a: App) => setOrder((o) => (o.at(-1) === a ? o : [...o.filter((x) => x !== a), a]))
   const setWin = (a: App) => (s: WinState) => { setWins((w) => ({ ...w, [a]: s })); if (a === 'terminal' && s === 'closed') setTerminalOpen(false) }
-  const show = (a: App) => { if (a === 'terminal') setTerminalOpen(true); setWins((w) => ({ ...w, [a]: 'open' })); raise(a) }
+  const top = useRef<App>('resume')
+  const show = (a: App) => {
+    if (a === 'terminal') setTerminalOpen(true)
+    setWins((w) => ({ ...w, [a]: 'open' }))
+    raise(a)
+    top.current = a
+    if (phone) setTimeout(rest, 450)
+  }
+  /* A phone shows one app at a time; the others wait behind it. */
+  const rest = () => setWins((w) => Object.fromEntries(Object.entries(w).map(([k, s]) => [k, s === 'open' && k !== top.current ? 'min' : s])) as Record<App, WinState>)
+  useEffect(() => { if (phone) { if (front) top.current = front; rest() } }, [phone])
+  /* The browser's Back button closes the app, like the back gesture on a phone. */
+  const facing = phone && live ? front : undefined
+  useEffect(() => { if (live) p.setReading(!phone || facing === 'resume') }, [phone, live, facing])
+  useEffect(() => {
+    if (!phone || !live) return
+    const { state, href } = { state: history.state, href: location.href }
+    if (facing && !state?.app) { history.replaceState(null, '', location.pathname + location.search); history.pushState({ app: true }, '', href) }
+    if (!facing && state?.app) history.back()
+    const f = () => { if (facing && !history.state?.app) controls.current[facing]?.min() }
+    addEventListener('popstate', f)
+    return () => removeEventListener('popstate', f)
+  }, [phone, live, facing])
 
   useEffect(() => {
     body.current?.scrollTo(0, 0)
@@ -171,7 +199,13 @@ export default function Desktop(p: DesktopProps) {
     const bar = tabs.current, tab = bar?.querySelector<HTMLElement>('.active')
     if (bar && tab) bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.clientWidth / 2, behavior: 'smooth' })
   }, [section, live])
-  useEffect(() => { if (live) show('resume') }, [section, p.detail, live])
+  const seen = useRef(phone ? p.visit : 0)
+  useEffect(() => {
+    if (!live) return
+    if (phone && seen.current === p.visit) return
+    seen.current = p.visit
+    show('resume')
+  }, [section, p.detail, live, p.visit])
   useEffect(() => { if (terminalOpen) show('terminal') }, [terminalOpen])
   const launched = useRef(p.launch)
   useEffect(() => {
@@ -278,18 +312,26 @@ export default function Desktop(p: DesktopProps) {
   const win = (a: App, cls: string, children: (bar: object, traffic: ReactNode) => ReactNode) => (
     <Win key={a} dock={a} cls={cls} state={stateOf(a)} setState={setWin(a)} live={live} z={2 + Math.max(0, order.indexOf(a))} active={front === a} raise={() => raise(a)} controls={(c) => { controls.current[a] = c }}>{children}</Win>
   )
-  const lazyWin = (a: 'code' | 'claude' | 'telegram' | 'spotify' | 'postman', children: (frame: { bar: object; traffic: ReactNode }) => ReactNode) => win(a, `app-window w-${a}`, (bar, traffic) => <Suspense fallback={<div className="window-main"><div className="toolbar" {...bar}>{traffic}</div></div>}>{children({ bar, traffic })}</Suspense>)
+  const pane = (a: App, cls: string, children: (bar: object, traffic: ReactNode) => ReactNode) => phone
+    ? <PhoneWin key={a} app={a} cls={cls} state={stateOf(a)} setState={setWin(a)} z={2 + Math.max(0, order.indexOf(a))} controls={(c) => { controls.current[a] = c }}
+        next={(d) => { const all = order.filter((x) => stateOf(x) !== 'closed'), to = all[(all.indexOf(a) + d + all.length) % all.length]; if (to === a) return false; show(to); return true }}>{children({}, null)}</PhoneWin>
+    : win(a, cls, children)
+  const lazyWin = (a: 'code' | 'claude' | 'telegram' | 'spotify' | 'postman', children: (frame: { bar: object; traffic: ReactNode }) => ReactNode) => pane(a, `app-window w-${a}`, (bar, traffic) => <Suspense fallback={<div className="window-main"><div className="toolbar" {...bar}>{traffic}</div></div>}>{children({ bar, traffic })}</Suspense>)
   return (
     <MenuContext.Provider value={{ open: openMenu, info: setInfo }}>
-    <div className="screen" onContextMenu={onContextMenu} style={wallpapers[paper] ? { backgroundImage: wallpapers[paper] } : undefined}>
-      <MenuBar menus={menus} p={p} onAvailable={() => go('hire')} focus={focus} setFocus={setFocus} />
+    <div className={`screen${phone ? ' phone' : ''}`} onContextMenu={onContextMenu} style={wallpapers[paper] ? { backgroundImage: wallpapers[paper] } : undefined}>
+      {phone
+        ? <IslandAndStatus p={p} front={front} note={live && notif} setNote={setNotif} focus={focus} setFocus={setFocus} contact={contact} launch={launch} download={download} />
+        : <MenuBar menus={menus} p={p} onAvailable={() => go('hire')} focus={focus} setFocus={setFocus} />}
       <div className="desktop" ref={desk}>
-        <button className="desktop-icon" onClick={showResume} onContextMenu={(e) => openMenu(e, [{ label: 'Open', run: showResume }, { label: 'Show in Finder', icon: <Folder />, run: () => openFolder([]) }, null, infoItem(() => setInfo({ icon: <FolderIcon />, name: 'Resume', rows: [['Kind', 'Folder'], ['Contains', `${sections.length} sections`], ['Where', 'Desktop']] }))])}><FolderIcon /><span>Resume</span></button>
-        <a className="desktop-icon pdf" href={site.resume} download onContextMenu={(e) => openMenu(e, [
+        {phone && <PhoneHome hidden={!!front} launch={launch} go={go} search={p.openSearch} leave={p.leave}
+          menu={(e) => openMenu(e, desktopItems.slice(5))} />}
+        {!phone && <button className="desktop-icon" onClick={showResume} onContextMenu={(e) => openMenu(e, [{ label: 'Open', run: showResume }, { label: 'Show in Finder', icon: <Folder />, run: () => openFolder([]) }, null, infoItem(() => setInfo({ icon: <FolderIcon />, name: 'Resume', rows: [['Kind', 'Folder'], ['Contains', `${sections.length} sections`], ['Where', 'Desktop']] }))])}><FolderIcon /><span>Resume</span></button>}
+        {!phone && <a className="desktop-icon pdf" href={site.resume} download onContextMenu={(e) => openMenu(e, [
           { label: 'Open', icon: <Out />, run: () => visitTab(site.resume) }, { label: 'Download', icon: <Download />, run: download }, null,
           infoItem(() => setInfo({ icon: <PdfIcon />, name: 'resume.pdf', rows: [['Kind', 'PDF document'], ['Where', 'Desktop']] })), { label: 'Copy Link', icon: <Copy />, run: () => copy(new URL(site.resume, location.href).href) },
-        ])}><PdfIcon /><span>download resume.pdf</span></a>
-        {live && folders.map((f, n) => {
+        ])}><PdfIcon /><span>download resume.pdf</span></a>}
+        {live && !phone && folders.map((f, n) => {
           const spot = { top: 236 + (n % 4) * 104, right: 10 + Math.floor(n / 4) * 100 }
           const open = () => openFolder([f.name]), rename = (v: string) => { setNaming(null); if (v.trim()) setFolders((all) => all.map((x) => (x.id === f.id ? { ...x, name: v.trim().replace(/\//g, ':').slice(0, 40) } : x))) }
           return naming === f.id
@@ -301,7 +343,7 @@ export default function Desktop(p: DesktopProps) {
             ])}><FolderIcon /><span>{f.name}</span></button>
         })}
 
-        {win('resume', 'window', (bar, traffic) => <>
+        {pane('resume', 'window', (bar, traffic) => <>
             <aside className="sidebar">
               <div className="sidebar-top" {...bar}>{traffic}</div>
               <button className="sidebar-search" onClick={p.openSearch}><Search size={14} />Search</button>
@@ -326,10 +368,10 @@ export default function Desktop(p: DesktopProps) {
         </>)}
 
         {live && <>
-          {win('terminal', 'term-window', (bar, traffic) => <Terminal goSection={go} openCase={showCase} toggleTheme={p.toggleTheme} exit={() => setTerminalOpen(false)} launch={launch} openUrl={openUrl} openFolder={openFolder} openCode={openCode}
+          {pane('terminal', 'term-window', (bar, traffic) => <Terminal goSection={go} openCase={showCase} toggleTheme={p.toggleTheme} exit={() => setTerminalOpen(false)} launch={launch} openUrl={openUrl} openFolder={openFolder} openCode={openCode}
             titlebar={<div className="term-titlebar" {...bar}>{traffic}<span className="term-title">{site.handle}@portfolio — zsh</span></div>} />)}
-          {win('finder', 'app-window w-finder', (bar, traffic) => <Finder go={folder} frame={{ bar, traffic }} launch={launch} openUrl={openUrl} openCase={showCase} openCode={openCode} />)}
-          {win('safari', 'app-window w-safari', (bar, traffic) => <Safari go={page} frame={{ bar, traffic }} />)}
+          {pane('finder', 'app-window w-finder', (bar, traffic) => <Finder go={folder} frame={{ bar, traffic }} launch={launch} openUrl={openUrl} openCase={showCase} openCode={openCode} />)}
+          {pane('safari', 'app-window w-safari', (bar, traffic) => <Safari go={page} frame={{ bar, traffic }} />)}
           {lazyWin('code', (frame) => <LAZY.code frame={frame} go={doc} />)}
           {lazyWin('claude', (frame) => <LAZY.claude frame={frame} hands={{ launch, openCase: showCase, toggleTheme: p.toggleTheme }} />)}
           {lazyWin('telegram', (frame) => <LAZY.telegram frame={frame} contact={contact} />)}
@@ -353,7 +395,7 @@ export default function Desktop(p: DesktopProps) {
             <dl>{info.rows.map(([k, v]) => [<dt key={k}>{k}</dt>, <dd key={`${k}v`}>{v}</dd>])}</dl>
           </div>
         )}
-        {live && notif && (
+        {live && !phone && notif && (
           <div className="macnotif" role="status">
             <button className="macnotif-main" onClick={() => { setNotif(false); go('hire') }}>
               <img src={site.avatar} alt="" /><span><strong>{site.name}</strong><span>{availability.headline}. Click to get in touch.</span></span><i>now</i>
@@ -361,13 +403,13 @@ export default function Desktop(p: DesktopProps) {
             <button className="macnotif-close" aria-label="Dismiss" onClick={() => setNotif(false)}><Close size={11} /></button>
           </div>
         )}
-        <Dock grow={magnify} items={[
+        {!phone && <Dock grow={magnify} items={[
           ...(['finder', 'safari', 'resume', 'terminal', 'code', 'claude', 'telegram', 'spotify', 'postman', 'mail'] as const).map((a) => ({ label: appName[a], app: a, cls: appTint[a], icon: <AppGlyph app={a} />, running: a !== 'mail' && stateOf(a) !== 'closed', run: () => launch(a) })),
           null,
           { label: 'GitHub', cls: 'i-dark', icon: <Github size={26} />, href: site.github },
           ...(site.linkedin ? [{ label: 'LinkedIn', cls: 'i-in', icon: <LinkedIn size={24} />, href: site.linkedin }] : []),
           ...(site.x ? [{ label: 'X', cls: 'i-dark', icon: <XLogo size={24} />, href: site.x }] : []),
-        ]} />
+        ]} />}
         {ctx && <ContextMenu key={ctx.n} menu={ctx} close={() => setCtx((c) => (c === ctx ? null : c))} />}
       </div>
     </div>

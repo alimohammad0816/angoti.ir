@@ -18,6 +18,17 @@ const parseHash = (): { section: Section; detail: string | null } | null => {
 const hasWebGL = () => {
   try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false }
 }
+const PHONE = '(max-width: 820px)'
+/** Narrow screens get the iPhone version of the desktop. */
+function usePhone() {
+  const [on, setOn] = useState(() => matchMedia(PHONE).matches)
+  useEffect(() => {
+    const m = matchMedia(PHONE), f = () => setOn(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  return on
+}
 const store = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
 const read = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 
@@ -65,6 +76,9 @@ export default function App() {
   const [loading, setLoading] = useState(webgl)
   const [terminal, setTerminal] = useState(false)
   const [search, setSearch] = useState(false)
+  const phone = usePhone()
+  const [visit, setVisit] = useState(first ? 1 : 0) // counts requests for a section; without one a phone shows its Home Screen
+  const [reading, setReading] = useState(true) // false while a phone shows anything but the resume
   const [launch, setLaunch] = useState<{ app: AppId } | null>(null)
 
   const target = useRef(inside ? 1 : 0)
@@ -98,7 +112,7 @@ export default function App() {
   }, [mode, reduced])
 
   const enter = useCallback((s?: Section, slug: string | null = null) => {
-    if (s) setSection(s)
+    if (s) { setSection(s); setVisit((n) => n + 1) }
     setDetail(slug)
     target.current = 1
     setInside(true)
@@ -118,9 +132,9 @@ export default function App() {
 
   /* URL ⇄ state */
   useEffect(() => {
-    const next = inside ? `#${section}${detail ? `/${detail}` : ''}` : ''
-    if (location.hash !== next) history.replaceState(null, '', next || location.pathname + location.search)
-  }, [inside, section, detail])
+    const next = inside && reading ? `#${section}${detail ? `/${detail}` : ''}` : ''
+    if (location.hash !== next) history.replaceState(history.state, '', next || location.pathname + location.search)
+  }, [inside, reading, section, detail])
   useEffect(() => {
     const f = () => { const h = parseHash(); if (h) enter(h.section, h.detail) }
     addEventListener('hashchange', f)
@@ -151,8 +165,8 @@ export default function App() {
   }, [search, inside, detail, terminal, section, leave, goSection])
 
   /* scroll mode: wheel or swipe scrubs the zoom, then walks the sections */
-  const latest = useRef({ section, detail, search })
-  latest.current = { section, detail, search }
+  const latest = useRef({ section, detail, search, phone })
+  latest.current = { section, detail, search, phone }
   useEffect(() => {
     if (mode !== 'scroll' || loading) return
     let over = 0, quiet = 0, touchY = 0
@@ -165,6 +179,7 @@ export default function App() {
         if (target.current > 0.985) { target.current = 1; quiet = now + 700; over = 0; setInside(true) }
         return
       }
+      if (s.phone) return // swipes belong to the phone's own gestures
       const box = (el as HTMLElement | null)?.closest?.<HTMLElement>('[data-scroll]') ?? overlay.current?.querySelector<HTMLElement>('.window-body')
       if (box?.classList.contains('term-body')) return
       if (box) {
@@ -201,8 +216,8 @@ export default function App() {
 
   const coarse = useMemo(() => matchMedia('(pointer: coarse)').matches, [])
   const mac = /Mac|iPhone|iPad/.test(navigator.userAgent)
-  const shared: Omit<DesktopProps, 'live' | 'footer'> = {
-    theme, section, detail, terminalOpen: terminal, setTerminalOpen: setTerminal, goSection, openCase, toggleTheme, openSearch: () => setSearch(true), leave, launch,
+  const shared: Omit<DesktopProps, 'live' | 'footer' | 'phone'> = {
+    theme, section, detail, terminalOpen: terminal, setTerminalOpen: setTerminal, goSection, openCase, toggleTheme, openSearch: () => setSearch(true), leave, launch, visit, setReading,
   }
   const [ctx, setCtx] = useState<OpenMenu | null>(null)
   const footer = mode === 'scroll' ? 'keep scrolling for the next section' : coarse ? 'tap the menu bar icon to go back' : 'use ← → arrow keys to browse · esc to leave'
@@ -220,7 +235,7 @@ export default function App() {
             <Scene ready={!loading} zoom={zoom} paused={settled && !loading} reducedMotion={reduced} onReady={() => setSceneReady(true)}
               screen={
                 <div className="screen-content">
-                  <div inert><Desktop {...shared} live={false} detail={null} footer={mode === 'scroll' ? 'scroll to zoom in' : 'click the screen to zoom in'} /></div>
+                  <div inert><Desktop {...shared} phone={false} live={false} detail={null} footer={mode === 'scroll' ? 'scroll to zoom in' : 'click the screen to zoom in'} /></div>
                   <button className="screen-guard" aria-label="Open the resume" tabIndex={inside ? -1 : 0} onClick={() => enter()} />
                 </div>
               } />
@@ -242,13 +257,13 @@ export default function App() {
           </div>
         </header>
         <div className="mobile-intro"><p className="mobile-name">{site.name}</p><p className="mobile-stack">{site.focus.map((f) => f.area).join(' • ')}</p></div>
-        <div className="hint">{mode === 'scroll' ? <>scroll to explore <span className="cue"><i /><i /></span></> : `${coarse ? 'tap' : 'click'} the screen to read the resume`}</div>
+        <div className="hint">{mode === 'scroll' ? <>scroll to explore <span className="cue"><i /><i /></span></> : `${coarse ? 'tap' : 'click'} the screen to ${phone ? 'start' : 'read the resume'}`}</div>
         <span className="corner left">{site.title}</span>
         <span className="corner right">© {new Date().getFullYear()}</span>
       </div>
 
       <div className="os-overlay" ref={overlay} inert={!inside}>
-        <Desktop {...shared} live={inside} footer={footer} />
+        <Desktop {...shared} phone={phone} live={inside} footer={footer} />
       </div>
 
       {mode === 'scroll' && !loading && webgl && (

@@ -233,6 +233,7 @@ const loadSpotify = () => (spotify ??= new Promise<SpotifyApi>((ok, no) => {
 }).catch((e) => { spotify = undefined; throw e }))
 const length = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 const songUrl = (id: string) => `https://open.spotify.com/track/${id}`
+export type Song = { title: string; artists: string; hue: number; paused: boolean; toggle: () => void; next: () => void }
 export function Spotify({ frame, theme }: { frame: Frame; theme: 'dark' | 'light' }) {
   const [on, setOn] = useState(0)
   const [now, setNow] = useState<{ list: number; i: number } | null>(null)
@@ -277,6 +278,12 @@ export function Spotify({ frame, theme }: { frame: Frame; theme: 'dark' | 'light
     return () => { gone = true; player.current?.destroy(); player.current = null; slot.current?.replaceChildren() }
   }, [tries])
   useEffect(() => { body.current?.scrollTo(0, 0) }, [on])
+  /* the phone's Dynamic Island and Control Center show the song */
+  useEffect(() => {
+    const song = now && songLists[now.list].songs[now.i]
+    dispatchEvent(new CustomEvent<Song | null>('song', { detail: song ? { title: song[1], artists: song[2], hue: songLists[now!.list].hue, paused, toggle: () => player.current?.togglePlay(), next: () => latest.current(1) } : null }))
+  }, [now, paused])
+  useEffect(() => () => { dispatchEvent(new CustomEvent('song', { detail: null })) }, [])
   const minutes = Math.round(list.songs.reduce((n, s) => n + s[3], 0) / 60)
   const here = now?.list === on
   return (

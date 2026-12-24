@@ -20,7 +20,7 @@ export function useDismiss(open: boolean, box: RefObject<HTMLElement | null>, cl
    level, and no browser tells a page the network's name or lets it switch Wi-Fi. */
 type BatteryManager = EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number }
 type Power = Pick<BatteryManager, 'level' | 'charging' | 'chargingTime' | 'dischargingTime'> | null
-function useBattery(): Power {
+export function useBattery(): Power {
   const [power, setPower] = useState<Power>(null)
   useEffect(() => {
     const events = ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange']
@@ -37,7 +37,7 @@ function useBattery(): Power {
   return power
 }
 type Connection = EventTarget & { downlink?: number }
-function useNetwork() {
+export function useNetwork() {
   const link = (navigator as { connection?: Connection }).connection
   const [net, setNet] = useState({ online: navigator.onLine, speed: link?.downlink })
   useEffect(() => {
@@ -132,15 +132,12 @@ const Tile = ({ icon, label, state, on, run }: { icon: ReactNode; label: string;
 )
 
 export type ControlCenterProps = { theme: 'dark' | 'light'; toggleTheme: () => void; focus: boolean; setFocus: (v: boolean) => void }
-export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCenterProps) {
-  const [open, setOpen] = useState(false)
+/** What Control Center can do, for the Mac panel and the phone one. */
+export function useControls() {
   const [glass, setGlass] = useState(readGlass)
   const [light, setLight] = useState(1)
   const [full, setFull] = useState(false)
   const [shared, setShared] = useState('')
-  const box = useRef<HTMLDivElement>(null)
-  const power = useBattery(), net = useNetwork()
-  useDismiss(open, box, () => setOpen(false))
   useEffect(() => {
     const f = () => setFull(!!document.fullscreenElement)
     document.addEventListener('fullscreenchange', f)
@@ -158,7 +155,19 @@ export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCe
       setShared('Copied')
     } catch (e) { if ((e as Error).name !== 'AbortError') setShared('Not available') }
   }
-  const fullscreen = () => { (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}) }
+  return {
+    glass, light, full, shared, share,
+    fullscreen: () => { (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}) },
+    dim: (v: number) => { setLight(v); setVar('--dim', (1 - v) * 0.85) },
+    tint: (v: number) => { setGlass(v); setVar('--g', v); try { localStorage.setItem('glass', String(v)) } catch { /* private mode */ } },
+  }
+}
+export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCenterProps) {
+  const [open, setOpen] = useState(false)
+  const { glass, light, full, shared, share, fullscreen, dim, tint } = useControls()
+  const box = useRef<HTMLDivElement>(null)
+  const power = useBattery(), net = useNetwork()
+  useDismiss(open, box, () => setOpen(false))
   return (
     <div className="cc" ref={box}>
       <button className="menubar-toggle" aria-label="Control Center" aria-expanded={open} onClick={() => setOpen(!open)}><Controls size={17} /></button>
@@ -174,9 +183,8 @@ export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCe
             <Tile icon={shared === 'Copied' ? <Check size={17} /> : <Link size={17} />} label="Share" state={shared || 'Copy link'} run={share} />
             {document.fullscreenEnabled && <Tile icon={<Expand size={17} />} label="Full Screen" state={full ? 'On' : 'Off'} on={full} run={fullscreen} />}
           </div>
-          <Slider label="Display" value={light} min={0.3} from={<Moon size={14} />} to={<Sun size={15} />} onChange={(v) => { setLight(v); setVar('--dim', (1 - v) * 0.85) }} />
-          <Slider label="Liquid Glass" value={glass} from={<span>Clear</span>} to={<span>Tinted</span>}
-            onChange={(v) => { setGlass(v); setVar('--g', v); try { localStorage.setItem('glass', String(v)) } catch { /* private mode */ } }} />
+          <Slider label="Display" value={light} min={0.3} from={<Moon size={14} />} to={<Sun size={15} />} onChange={dim} />
+          <Slider label="Liquid Glass" value={glass} from={<span>Clear</span>} to={<span>Tinted</span>} onChange={tint} />
         </div>
       )}
     </div>
