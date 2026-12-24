@@ -30,8 +30,8 @@ export const site = {
   stack: ['Python', 'FastAPI', 'Laravel', 'PostgreSQL', 'Docker'],
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
-  bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
-  highlights: ['Founder of BeePlan', 'CEO of AAGP', '6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
+  bio: 'Software developer with 7+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
+  highlights: ['Founder of BeePlan', 'CEO of AAGP', '7+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
   // Leave a link empty and it disappears from the dock and the hire tab.
