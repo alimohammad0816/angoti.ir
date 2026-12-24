@@ -234,21 +234,23 @@ export const projects: CaseStudy[] = [
   {
     slug: 'contracts-manager', name: 'Contracts Manager', kind: 'client work', role: 'Developer', year: '2026',
     tagline: 'Offline Windows software that runs a security company, from tender to payroll',
+    cover: '/projects/contracts-manager.webp',
     metrics: [],
     story: {
       context: 'Built for two security service providers: Safir Amniat Iranian Institute (موسسه سفیر امنیت ایرانیان) and Rozhan Kavosh Azadegan Protective Institute (موسسه حفاظتی مراقبتی روژان کاوش آزادگان).',
       built: 'A Persian desktop app covering client companies, tenders, contracts, guarantees, guard personnel, payroll, progress invoices, equipment and documents. It has user roles, a change history, automatic backups and Excel import and export, and can serve several computers on the office network.',
-      result: 'Installs from a single setup file and works entirely offline.',
+      result: 'Installs from a single setup file and works entirely offline. The screenshot shows sample data.',
     },
     tech: ['Python', 'Django', 'SQLite', 'Tailwind CSS', 'Alpine.js', 'PyInstaller'],
   },
   {
     slug: 'payslip', name: 'Payslip Portal', kind: 'client work', role: 'Developer', year: '2026',
     tagline: 'Online payslips and certificate requests for security personnel',
+    cover: '/projects/payslip.webp',
     metrics: [],
     story: {
       context: 'Built for two security service providers: Safir Amniat Iranian Institute (موسسه سفیر امنیت ایرانیان) and Rozhan Kavosh Azadegan Protective Institute (موسسه حفاظتی مراقبتی روژان کاوش آزادگان).',
-      built: 'A portal where personnel view their payslips, download one or several months as PDF and request employment certificates, with an admin panel for importing payroll from Excel, managing personnel and approving requests. It works alongside the Contracts Manager app.',
+      built: 'A portal where personnel view their payslips, download one or several months as PDF and request employment certificates, with an admin panel for importing payroll from Excel, managing personnel and approving requests. It works alongside the Contracts Manager app. The screenshot shows sample data.',
     },
     tech: ['Django', 'Django REST Framework', 'PostgreSQL', 'Next.js', 'TypeScript', 'Docker', 'Nginx'],
   },
