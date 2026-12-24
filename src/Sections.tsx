@@ -38,7 +38,7 @@ function Experience({ open }: { open: Open }) {
       <h2 className="section-title">Experience</h2>
       <p className="section-lede">Click any role for the full story.</p>
       {jobs.map((j) => (
-        <article className="entry" key={j.slug} onClick={() => open(j.slug)}>
+        <article className="entry" data-case={j.slug} key={j.slug} onClick={() => open(j.slug)}>
           <div className="entry-head"><strong>{j.role} · {j.name}</strong><span className="entry-period">{j.year}</span></div>
           <p className="entry-sub">{j.summary}</p>
           <ul>{j.bullets.map((b) => <li key={b}>{b}</li>)}</ul>
@@ -63,7 +63,7 @@ function Projects({ open }: { open: Open }) {
       <h2 className="section-title">Projects</h2>
       <p className="section-lede">Products, open-source apps, client systems, exchanges and bots. Click a card for the details.</p>
       {projects.slice(0, featuredCount).map((p, i) => (
-        <button className={`feat${i % 2 ? ' flip' : ''}`} key={p.slug} onClick={() => open(p.slug)}>
+        <button className={`feat${i % 2 ? ' flip' : ''}`} data-case={p.slug} key={p.slug} onClick={() => open(p.slug)}>
           <span className="feat-media"><Cover item={p} /></span>
           <span className="feat-info">
             <span className="feat-top"><strong>{p.name}</strong><span className="proj-kind">{p.kind}</span></span>
@@ -77,7 +77,7 @@ function Projects({ open }: { open: Open }) {
       <h3 className="sub-title">More projects</h3>
       <div className="proj-grid">
         {projects.slice(featuredCount).map((p) => (
-          <button className="proj-card" key={p.slug} onClick={() => open(p.slug)}>
+          <button className="proj-card" data-case={p.slug} key={p.slug} onClick={() => open(p.slug)}>
             <span className="proj-thumb"><Cover item={p} /></span>
             <span className="proj-body">
               <span className="proj-top"><strong>{p.name}</strong><i>{p.year}</i></span>

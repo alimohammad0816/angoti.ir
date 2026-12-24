@@ -1,10 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
-import { availability, findCase, sectionLabel, sections, site, type Section } from './content'
-import { Briefcase, Chevron, Close, Code, Download, Github, Grid, Laptop, LinkedIn, Mail, Moon, Person, Search, Sun, XLogo } from './icons'
-import { ClockCenter, ContextMenu, ControlCenter, StatusIcons, type ControlCenterProps } from './Extras'
-import { genie } from './genie'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { AppGlyph, appName, appTint, FolderIcon, PdfIcon, type AppId } from './AppIcons'
+import { availability, bookmarks, findCase, jobs, projects, sectionLabel, sections, site, type Section } from './content'
+import { ClockCenter, ControlCenter, StatusIcons, type ControlCenterProps } from './Extras'
+import Finder from './Finder'
+import type { App } from './fs'
+import { Briefcase, Chevron, Close, Code, Contrast, Copy, Download, Folder, Github, Grid, Laptop, LinkedIn, Mail, Moon, Out, Pencil, Person, Picture, Plus, Search, Sun, Trash, XLogo } from './icons'
+import { byTouch, ContextMenu, copy, fieldItems, imageItems, infoItem, linkItems, MenuContext, textAt, textItems, visitTab, type Info, type MenuItem, type OpenMenu } from './Menu'
+import Safari from './Safari'
 import { QuickLook, SectionView } from './Sections'
 import Terminal from './Terminal'
+import { Win, type WinControls, type WinState } from './Windows'
 
 export type DesktopProps = {
   /** false for the small copy rendered on the 3D laptop */
@@ -20,6 +25,8 @@ export type DesktopProps = {
   toggleTheme: () => void
   openSearch: () => void
   leave: () => void
+  /** an app to open from search; a new object opens it again */
+  launch: { app: AppId } | null
 }
 
 function useClock() {
@@ -31,35 +38,6 @@ function useClock() {
   const o = (f: Intl.DateTimeFormatOptions) => now.toLocaleString('en-US', f)
   return { now, date: `${o({ weekday: 'short' })} ${o({ month: 'short' })} ${now.getDate()}`, time: o({ hour: 'numeric', minute: '2-digit' }) }
 }
-
-/** Drag a window by its title bar. */
-function useDrag(enabled: boolean) {
-  const [pos, setPos] = useState({ x: 0, y: 0 })
-  const start = useRef<{ x: number; y: number } | null>(null)
-  return {
-    pos,
-    handlers: {
-      onPointerDown: (e: PointerEvent<HTMLElement>) => {
-        if (!enabled || (e.target as HTMLElement).closest('button, a')) return
-        start.current = { x: e.clientX - pos.x, y: e.clientY - pos.y }
-        e.currentTarget.setPointerCapture(e.pointerId)
-      },
-      onPointerMove: (e: PointerEvent) => {
-        if (start.current) setPos({ x: e.clientX - start.current.x, y: Math.max(-20, e.clientY - start.current.y) })
-      },
-      onPointerUp: () => { start.current = null },
-      onPointerCancel: () => { start.current = null },
-    },
-  }
-}
-
-const Traffic = ({ close, min, max }: { close: () => void; min: (e: MouseEvent) => void; max: () => void }) => (
-  <span className="traffic-group">
-    <button className="traffic red" aria-label="Close window" onClick={close}><svg viewBox="0 0 8 8"><path d="m2 2 4 4M6 2 2 6" /></svg></button>
-    <button className="traffic yellow" aria-label="Minimize window" onClick={min}><svg viewBox="0 0 8 8"><path d="M1.500 4h5" /></svg></button>
-    <button className="traffic green" aria-label="Zoom window" onClick={max}><svg viewBox="0 0 8 8"><path d="M4 1.500v5M1.500 4h5" /></svg></button>
-  </span>
-)
 
 const sectionIcon: Record<Section, ReactNode> = {
   about: <Person size={14} />, experience: <Briefcase size={14} />, projects: <Grid size={14} />, skills: <Code size={14} />, hire: <Mail size={14} />,
@@ -107,8 +85,8 @@ function MenuBar({ menus, p, onAvailable, focus, setFocus }: Pick<ControlCenterP
   )
 }
 
-type DockEntry = { label: string; cls: string; icon: ReactNode; running?: boolean; run?: () => void; href?: string } | null
-function Dock({ items }: { items: DockEntry[] }) {
+type DockEntry = { label: string; app?: AppId; cls: string; icon: ReactNode; running?: boolean; run?: () => void; href?: string } | null
+function Dock({ items, grow }: { items: DockEntry[]; grow: boolean }) {
   const ref = useRef<HTMLDivElement>(null)
   const [bounce, setBounce] = useState(-1)
   const magnify = (x: number | null) => {
@@ -120,51 +98,72 @@ function Dock({ items }: { items: DockEntry[] }) {
     })
   }
   return (
-    <div className="dock" ref={ref} onPointerMove={(e) => e.pointerType === 'mouse' && magnify(e.clientX)} onPointerLeave={() => magnify(null)}>
+    <div className="dock" ref={ref} onPointerMove={(e) => grow && e.pointerType === 'mouse' && magnify(e.clientX)} onPointerLeave={() => magnify(null)}>
       {items.map((d, i) => {
         if (!d) return <span className="dock-sep" key={i} />
         const inner = <><span className={`dock-icon ${d.cls}`}>{d.icon}</span><span className="dock-label"><span>{d.label}</span></span>{d.running && <i className="dock-dot" />}</>
-        const cls = `dock-item${bounce === i ? ' bounce' : ''}`
+        const cls = `dock-item${bounce === i ? ' bounce' : ''}${d.app && ['code', 'claude', 'telegram', 'spotify', 'postman'].includes(d.app) ? ' wide-only' : ''}`
         return d.href
           ? <a key={i} className={cls} aria-label={d.label} href={d.href} target={d.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer">{inner}</a>
-          : <button key={i} className={cls} data-app={d.label} aria-label={`Open ${d.label}`} onAnimationEnd={() => setBounce(-1)} onClick={() => { if (!d.running) setBounce(i); d.run?.() }}>{inner}</button>
+          : <button key={i} className={cls} data-app={d.app} aria-label={`Open ${d.label}`} onAnimationEnd={() => setBounce(-1)} onClick={() => { if (!d.running) setBounce(i); d.run?.() }}>{inner}</button>
       })}
     </div>
   )
 }
 
-const ResumeIcon = () => (
-  <svg viewBox="0 0 48 48"><rect x="11" y="7" width="22" height="30" rx="2.500" fill="#fff" stroke="#c9ccd6" /><circle cx="17" cy="14" r="2.800" fill="#5b8def" /><path d="M22 13h7M22 16h5M15 21h14M15 25h14M15 29h8" stroke="#b5bac7" strokeWidth="1.600" /><circle cx="30" cy="29" r="6.500" fill="#dbe9ffcc" stroke="#4a5063" strokeWidth="2.200" /><path d="m35 34 5 5" stroke="#4a5063" strokeWidth="3.400" strokeLinecap="round" /></svg>
-)
-const MailIcon = () => <svg viewBox="0 0 48 48"><rect x="8" y="13" width="32" height="22" rx="3" fill="#fff" /><path d="m9 15 15 12 15-12M9 34l11-10M39 34 28 24" fill="none" stroke="#7db8f2" strokeWidth="1.800" /></svg>
-const TermIcon = () => <svg viewBox="0 0 48 48"><path d="m10 13 6 5-6 5M19 24h8" fill="none" stroke="#fff" strokeWidth="2.800" strokeLinecap="round" strokeLinejoin="round" /></svg>
+const LAZY = { code: lazy(() => import('./Apps').then((m) => ({ default: m.VSCode }))), claude: lazy(() => import('./Apps').then((m) => ({ default: m.ClaudeApp }))), telegram: lazy(() => import('./Apps').then((m) => ({ default: m.Telegram }))), spotify: lazy(() => import('./Apps').then((m) => ({ default: m.Spotify }))), postman: lazy(() => import('./Apps').then((m) => ({ default: m.Postman }))) }
+const CLOSED = { terminal: 'closed', finder: 'closed', safari: 'closed', code: 'closed', claude: 'closed', telegram: 'closed', spotify: 'closed', postman: 'closed' } as const
+let launches = 0
 
-const FolderIcon = () => (
-  <svg viewBox="0 0 48 48" width="50" height="50"><path d="M5 13a4 4 0 0 1 4-4h9.500l4.500 4.500h16a4 4 0 0 1 4 4V22H5Z" fill="#2f8fe0" /><rect x="5" y="16.500" width="38" height="24" rx="4" fill="url(#fold)" /><path d="M8.500 17h31" stroke="#fff" strokeOpacity=".6" /><defs><linearGradient id="fold" x2="0" y2="1"><stop stopColor="#7cc8fb" /><stop offset="1" stopColor="#3f9fee" /></linearGradient></defs></svg>
-)
-const PdfIcon = () => (
-  <svg viewBox="0 0 48 48" width="50" height="50"><path d="M12 8a3 3 0 0 1 3-3h13l9 9v26a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3Z" fill="#fff" stroke="#0002" /><path d="M28 5v6a3 3 0 0 0 3 3h6Z" fill="#d5d9e2" /><path d="M17 19h15M17 23h15M17 27h10" stroke="#b9bfcc" strokeWidth="1.600" /><text x="24.500" y="38.500" textAnchor="middle" fontSize="8" fontWeight="700" fill="#e0403a">PDF</text></svg>
-)
+const store = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* private mode */ } }
+const readFolders = () => { try { const f = JSON.parse(localStorage.getItem('folders') ?? '[]'); return Array.isArray(f) ? f.filter((x) => typeof x?.id === 'number' && typeof x?.name === 'string').slice(0, 8) : [] } catch { return [] } }
+/* Light ones only: the menu bar's text is dark. */
+const wallpapers: Record<string, string> = {
+  Default: '', Lake: 'radial-gradient(90% 80% at 80% 12%, #d8f3ff, transparent 60%), radial-gradient(80% 90% at 12% 92%, #4f9be0, transparent 65%), linear-gradient(160deg, #c4e6f7, #7cc0ea 55%, #5d9fdd)',
+  Sunset: 'radial-gradient(80% 70% at 78% 16%, #fff0cf, transparent 60%), radial-gradient(90% 90% at 10% 96%, #e58aa8, transparent 65%), linear-gradient(165deg, #ffe0c0, #f7b59c 55%, #dc92b4)',
+  Meadow: 'radial-gradient(80% 70% at 22% 14%, #f8fbd9, transparent 60%), radial-gradient(90% 90% at 92% 96%, #55a987, transparent 65%), linear-gradient(170deg, #e2f1c6, #a5d49b 55%, #6fb893)',
+}
+/* Shared by the full-screen desktop and its copy on the 3D laptop. */
+function useWallpaper() {
+  const [name, setName] = useState(() => { try { return localStorage.getItem('wallpaper') ?? 'Default' } catch { return 'Default' } })
+  useEffect(() => {
+    const f = (e: Event) => setName((e as CustomEvent<string>).detail)
+    addEventListener('wallpaper', f)
+    return () => removeEventListener('wallpaper', f)
+  }, [])
+  return [name, (n: string) => { store('wallpaper', n); dispatchEvent(new CustomEvent('wallpaper', { detail: n })) }] as const
+}
 
-type Win = 'open' | 'closed' | 'min'
 export default function Desktop(p: DesktopProps) {
   const { live, section, goSection, openCase, terminalOpen, setTerminalOpen } = p
-  const [win, setWin] = useState<Win>('open')
-  const [leaving, setLeaving] = useState<'closed' | null>(null)
-  const [max, setMax] = useState(false)
-  const [termMin, setTermMin] = useState(false)
-  const [termMax, setTermMax] = useState(false)
-  const [front, setFront] = useState<'resume' | 'term'>('resume')
+  const [wins, setWins] = useState<Record<App, WinState>>({ resume: 'open', ...CLOSED })
+  const [order, setOrder] = useState<App[]>(['resume']) // back to front
+  const [folder, setFolder] = useState<{ path: string[]; n: number }>({ path: [], n: 0 })
+  const [page, setPage] = useState({ url: '', n: 0 })
+  const [doc, setDoc] = useState<{ path: string[]; n: number }>({ path: [], n: 0 })
   const [aboutOpen, setAboutOpen] = useState(false)
   const [notif, setNotif] = useState(false)
   const [focus, setFocus] = useState(false)
-  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null)
+  const [ctx, setCtx] = useState<(OpenMenu & { n: number }) | null>(null)
+  const [info, setInfo] = useState<Info | null>(null)
+  const [paper, setPaper] = useWallpaper()
+  const [folders, setFolders] = useState<{ id: number; name: string }[]>(readFolders)
+  const [naming, setNaming] = useState<number | null>(null)
+  const [magnify, setMagnify] = useState(true)
+  const desk = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (live) store('folders', JSON.stringify(folders)) }, [folders])
   const [scrolled, setScrolled] = useState(false)
-  const drag = useDrag(live && !max)
-  const termDrag = useDrag(live && !termMax)
   const body = useRef<HTMLDivElement>(null)
   const tabs = useRef<HTMLElement>(null)
+  const controls = useRef<Partial<Record<App, WinControls>>>({})
   const item = findCase(p.detail)
+
+  /* The terminal's open state lives in App (search and Escape use it); the rest live here. */
+  const stateOf = (a: App): WinState => (a === 'terminal' && !terminalOpen ? 'closed' : a === 'terminal' && wins.terminal === 'closed' ? 'open' : wins[a])
+  const front = order.findLast((a) => stateOf(a) === 'open')
+  const raise = (a: App) => setOrder((o) => (o.at(-1) === a ? o : [...o.filter((x) => x !== a), a]))
+  const setWin = (a: App) => (s: WinState) => { setWins((w) => ({ ...w, [a]: s })); if (a === 'terminal' && s === 'closed') setTerminalOpen(false) }
+  const show = (a: App) => { if (a === 'terminal') setTerminalOpen(true); setWins((w) => ({ ...w, [a]: 'open' })); raise(a) }
 
   useEffect(() => {
     body.current?.scrollTo(0, 0)
@@ -172,8 +171,14 @@ export default function Desktop(p: DesktopProps) {
     const bar = tabs.current, tab = bar?.querySelector<HTMLElement>('.active')
     if (bar && tab) bar.scrollTo({ left: tab.offsetLeft - bar.clientWidth / 2 + tab.clientWidth / 2, behavior: 'smooth' })
   }, [section, live])
-  useEffect(() => { if (live) { setWin('open'); setLeaving(null); setFront('resume') } }, [section, p.detail, live])
-  useEffect(() => { setTermMin(false); if (terminalOpen) setFront('term') }, [terminalOpen])
+  useEffect(() => { if (live) show('resume') }, [section, p.detail, live])
+  useEffect(() => { if (terminalOpen) show('terminal') }, [terminalOpen])
+  const launched = useRef(p.launch)
+  useEffect(() => {
+    if (!live || !p.launch || launched.current === p.launch) return
+    launched.current = p.launch
+    launch(p.launch.app)
+  }, [p.launch, live])
   useEffect(() => {
     if (!live || focus || !availability.open || sessionStorage.getItem('notified')) return
     const id = setTimeout(() => { setNotif(true); sessionStorage.setItem('notified', '1') }, 7000)
@@ -186,69 +191,119 @@ export default function Desktop(p: DesktopProps) {
     return () => clearTimeout(id)
   }, [notif])
 
-  const winEl = useRef<HTMLDivElement>(null), termEl = useRef<HTMLDivElement>(null), busy = useRef(false)
-  const dockIcon = (app: string) => winEl.current?.closest('.desktop')?.querySelector(`[data-app="${app}"]`) ?? termEl.current?.closest('.desktop')?.querySelector(`[data-app="${app}"]`)
-  const close = () => { setLeaving('closed'); setTimeout(() => { setWin('closed'); setLeaving(null); setMax(false) }, 260) }
-  // As on a Mac, holding Shift plays the genie in slow motion.
-  const minimize = async (app: 'Resume' | 'Terminal', slow = false) => {
-    const el = app === 'Resume' ? winEl.current : termEl.current
-    if (!el || busy.current) return
-    busy.current = true
-    await genie(el, dockIcon(app), false, slow ? 2800 : undefined)
-    busy.current = false
-    if (app === 'Resume') { setWin('min'); setFront('term') } else { setTermMin(true); setFront('resume') }
-  }
-  const was = useRef({ win, termMin })
-  useLayoutEffect(() => {
-    if (was.current.win === 'min' && win === 'open' && winEl.current) genie(winEl.current, dockIcon('Resume'), true)
-    if (was.current.termMin && !termMin && terminalOpen && termEl.current) genie(termEl.current, dockIcon('Terminal'), true)
-    was.current = { win, termMin }
-  }, [win, termMin])
-  const showResume = () => { setWin('open'); setFront('resume') }
+  const showResume = () => show('resume')
   const go = (s: Section) => { showResume(); goSection(s) }
   // The contact form, not a mailto link: visitors may have no mail app set up.
   const contact = () => {
     go('hire')
     setTimeout(() => body.current?.querySelector('#contact')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 120)
   }
-  const openTerm = () => { setTerminalOpen(true); setTermMin(false); setFront('term') }
+  const openTerm = () => show('terminal')
+  const openFolder = (path: string[]) => { setFolder({ path, n: ++launches }); show('finder') }
+  const openUrl = (url: string) => { setPage({ url, n: ++launches }); show('safari') }
+  const openCode = (path: string[]) => { setDoc({ path, n: ++launches }); show('code') }
+  const showCase = (slug: string) => { showResume(); openCase(slug) }
+  const launch = (a: AppId) => (a === 'mail' ? contact() : show(a))
   const download = () => { const a = document.createElement('a'); a.href = site.resume; a.download = ''; a.click() }
   const link = (u: string) => () => window.open(u, '_blank', 'noopener')
 
+  const openMenu = (e: React.MouseEvent, items: MenuItem[], above?: Element) => {
+    e.preventDefault()
+    e.stopPropagation()
+    const a = desk.current!.getBoundingClientRect(), r = (above ?? e.target as Element).getBoundingClientRect()
+    const keys = !e.clientX && !e.clientY // opened with the keyboard
+    const at = above ? { x: r.left + r.width / 2, y: r.top - 12 } : keys ? { x: r.left + 12, y: r.top + 12 } : { x: e.clientX, y: e.clientY }
+    setCtx({ x: at.x - a.left, y: at.y - a.top, above: !!above, items, n: ++launches })
+  }
+  const newFolder = () => {
+    const names = folders.map((f) => f.name), id = Date.now()
+    let name = 'untitled folder'
+    for (let i = 2; names.includes(name); i++) name = `untitled folder ${i}`
+    setFolders([...folders, { id, name }])
+    setNaming(id)
+  }
+  const desktopItems: MenuItem[] = [
+    { label: 'New Folder', icon: <Folder />, run: folders.length < 8 ? newFolder : undefined }, null,
+    { label: 'New Finder Window', run: () => openFolder([]) }, { label: 'Open in Terminal', run: openTerm }, null,
+    { label: 'Change Wallpaper', icon: <Picture />, sub: Object.keys(wallpapers).map((n) => ({ label: n, checked: (wallpapers[paper] === undefined ? 'Default' : paper) === n, run: () => setPaper(n) })) },
+    { label: p.theme === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', icon: <Contrast />, run: p.toggleTheme }, null,
+    { label: 'Search…', icon: <Search />, run: p.openSearch }, { label: 'Download resume.pdf', icon: <Download />, run: download }, { label: 'Back to the Laptop', icon: <Laptop />, run: p.leave },
+  ]
+  const windowItems = (a: App): MenuItem[] => [{ label: 'Minimize', run: () => controls.current[a]?.min() }, { label: 'Zoom', run: () => controls.current[a]?.zoom() }, { label: 'Close Window', icon: <Close />, run: () => controls.current[a]?.close() }]
+  const dockItems = (a: AppId): MenuItem[] => {
+    const own: MenuItem[] = a === 'finder' ? [{ label: 'New Finder Window', icon: <Plus />, run: () => openFolder([]) }] : a === 'safari' ? [{ label: 'Favorites', sub: bookmarks.map((b) => ({ label: b.name, run: () => openUrl(b.url) })) }]
+      : a === 'resume' ? [...sections.map((s) => ({ label: sectionLabel[s].replace(/\b\w/g, (c) => c.toUpperCase()), checked: s === section, run: () => go(s) })), null, { label: 'Download resume.pdf', icon: <Download />, run: download }] : []
+    if (a === 'mail') return [{ label: 'New Message', icon: <Pencil />, run: contact }, { label: 'Copy Email Address', icon: <Copy />, run: () => copy(site.email) }]
+    const s = stateOf(a)
+    return [...own, ...(own.length ? [null] : []), ...(s === 'closed' ? [{ label: 'Open', run: () => launch(a) }] : [{ label: 'Show Window', run: () => show(a) }, { label: 'Minimize', run: s === 'open' ? () => controls.current[a]?.min() : undefined }, null, { label: 'Quit', run: () => controls.current[a]?.close() }])]
+  }
+  /* Whatever has no menu of its own: works out what was clicked, from the most specific thing outwards. */
+  const onContextMenu = (e: React.MouseEvent) => {
+    if (!live) return
+    const t = e.target as HTMLElement, touch = byTouch(e)
+    const dock = t.closest<HTMLElement>('.dock')
+    if (dock) {
+      const icon = t.closest<HTMLElement>('.dock-item'), a = icon?.dataset.app as AppId | undefined
+      return openMenu(e, !icon ? [{ label: magnify ? 'Turn Magnification Off' : 'Turn Magnification On', run: () => setMagnify(!magnify) }] : a ? dockItems(a) : linkItems((icon as HTMLAnchorElement).href), icon ?? undefined)
+    }
+    if (t === desk.current) return openMenu(e, desktopItems)
+    const field = t.closest<HTMLInputElement | HTMLTextAreaElement>('input, textarea'), link = t.closest<HTMLAnchorElement>('a[href]'), img = t.closest('img'), card = t.closest<HTMLElement>('[data-case]')
+    if (touch && !card) return // a long press selects text, as usual
+    if (field) return openMenu(e, fieldItems(field))
+    const chosen = textAt(e, !card && !link)
+    if (chosen) return openMenu(e, textItems(chosen, openUrl))
+    if (link) return openMenu(e, linkItems(link.href, link.href.startsWith('http') && !link.download ? openUrl : undefined))
+    if (card) {
+      const slug = card.dataset.case!, mine = projects.find((x) => x.slug === slug)
+      return openMenu(e, [{ label: 'Open', run: () => showCase(slug) }, { label: 'Show in Finder', icon: <Folder />, run: () => openFolder(mine ? ['Projects', mine.name] : ['Experience']) }, null,
+        { label: 'Copy Link', icon: <Copy />, run: () => copy(`${location.origin}/#${jobs.some((x) => x.slug === slug) ? 'experience' : 'projects'}/${slug}`) }])
+    }
+    if (img) return openMenu(e, imageItems(img.src))
+    const a = t.closest<HTMLElement>('[data-win]')?.dataset.win as App | undefined
+    if (a === 'resume' && t.closest('.window-body')) return openMenu(e, [{ label: 'Previous Section', run: prev && (() => go(prev)) }, { label: 'Next Section', run: next && (() => go(next)) }, null, { label: 'Search…', icon: <Search />, run: p.openSearch }, { label: 'Download resume.pdf', icon: <Download />, run: download }, { label: 'Copy Link', icon: <Copy />, run: () => copy(location.href) }])
+    if (a) return openMenu(e, windowItems(a))
+    e.preventDefault() // the menu bar and panels have no menu, as on a Mac
+  }
+
   const menus = [
     { name: 'System menu', title: <Laptop size={17} />, items: [{ label: `About ${site.name}`, run: () => setAboutOpen(true) }, null, { label: 'Search…', kbd: '⌘K', run: p.openSearch }, { label: p.theme === 'dark' ? 'Light appearance' : 'Dark appearance', run: p.toggleTheme }, null, { label: 'Back to the laptop', kbd: 'esc', run: p.leave }] },
-    { name: 'Resume', bold: true, title: <><span className="long">{site.name} —&nbsp;</span>Resume</>, items: [{ label: 'About this site', run: () => setAboutOpen(true) }, { label: 'Hire me…', run: () => go('hire') }] },
-    { name: 'File', title: 'File', items: [{ label: 'Open Resume', run: showResume }, { label: 'New Terminal', run: openTerm }, { label: 'Download resume.pdf', run: download }, null, { label: 'Close Window', run: win === 'open' ? close : undefined }] },
+    { name: 'App menu', bold: true, title: front ? appName[front] : 'Finder', items: [{ label: 'About this site', run: () => setAboutOpen(true) }, { label: 'Hire me…', run: () => go('hire') }] },
+    { name: 'File', title: 'File', items: [{ label: 'Open Resume', run: showResume }, { label: 'New Finder Window', run: () => openFolder([]) }, { label: 'New Safari Tab', run: () => show('safari') }, { label: 'New Terminal', run: openTerm }, { label: 'Download resume.pdf', run: download }, null, { label: 'Close Window', run: front && (() => controls.current[front]?.close()) }] },
     { name: 'View', title: 'View', items: sections.map((s) => ({ label: `${section === s ? '✓ ' : '   '}${sectionLabel[s]}`, run: () => go(s) })) },
-    { name: 'Window', title: 'Window', items: [{ label: 'Minimize', run: terminalOpen && !termMin && front === 'term' ? () => minimize('Terminal') : win === 'open' ? () => minimize('Resume') : undefined }, { label: max ? 'Restore' : 'Zoom', run: win === 'open' ? () => setMax(!max) : undefined }] },
+    { name: 'Window', title: 'Window', items: [{ label: 'Minimize', run: front && (() => controls.current[front]?.min()) }, { label: 'Zoom', run: front && (() => controls.current[front]?.zoom()) }, null, ...order.filter((a) => stateOf(a) !== 'closed').map((a) => ({ label: `${a === front ? '✓ ' : '   '}${appName[a]}`, run: () => show(a) }))] },
     { name: 'Help', title: 'Help', items: [{ label: '← → switch tabs' }, { label: 'esc goes back' }, null, { label: 'GitHub', run: link(site.github) }, { label: 'Email me', run: () => { location.href = `mailto:${site.email}` } }] },
   ] as { title: ReactNode; name: string; bold?: boolean; items: Item[] }[]
 
   const prev = sections[sections.indexOf(section) - 1], next = sections[sections.indexOf(section) + 1]
-  const bar = { ...drag.handlers, onDoubleClick: (e: MouseEvent<HTMLElement>) => { if (!(e.target as HTMLElement).closest('button, a')) setMax(!max) } }
-  const at = (o: { x: number; y: number }, z: number): CSSProperties => ({ translate: `${o.x}px ${o.y}px`, zIndex: z })
+  const win = (a: App, cls: string, children: (bar: object, traffic: ReactNode) => ReactNode) => (
+    <Win key={a} dock={a} cls={cls} state={stateOf(a)} setState={setWin(a)} live={live} z={2 + Math.max(0, order.indexOf(a))} active={front === a} raise={() => raise(a)} controls={(c) => { controls.current[a] = c }}>{children}</Win>
+  )
+  const lazyWin = (a: 'code' | 'claude' | 'telegram' | 'spotify' | 'postman', children: (frame: { bar: object; traffic: ReactNode }) => ReactNode) => win(a, `app-window w-${a}`, (bar, traffic) => <Suspense fallback={<div className="window-main"><div className="toolbar" {...bar}>{traffic}</div></div>}>{children({ bar, traffic })}</Suspense>)
   return (
-    <div className="screen">
+    <MenuContext.Provider value={{ open: openMenu, info: setInfo }}>
+    <div className="screen" onContextMenu={onContextMenu} style={wallpapers[paper] ? { backgroundImage: wallpapers[paper] } : undefined}>
       <MenuBar menus={menus} p={p} onAvailable={() => go('hire')} focus={focus} setFocus={setFocus} />
-      <div className="desktop" onContextMenu={(e) => {
-        if (e.target !== e.currentTarget) return
-        e.preventDefault()
-        const r = e.currentTarget.getBoundingClientRect()
-        setCtx({ x: Math.min(e.clientX - r.left, r.width - 246), y: Math.min(e.clientY - r.top, r.height - 212) })
-      }}>
-        {ctx && <ContextMenu at={ctx} close={() => setCtx(null)} items={[
-          { label: 'Open Resume', run: showResume }, { label: 'New Terminal', run: openTerm }, null,
-          { label: p.theme === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', run: p.toggleTheme }, { label: 'Search…', run: p.openSearch }, null,
-          { label: 'Download resume.pdf', run: download }, { label: 'Back to the laptop', run: p.leave },
-        ]} />}
-        <button className="desktop-icon" onDoubleClick={showResume} onClick={showResume}><FolderIcon /><span>Resume</span></button>
-        <a className="desktop-icon pdf" href={site.resume} download><PdfIcon /><span>download resume.pdf</span></a>
+      <div className="desktop" ref={desk}>
+        <button className="desktop-icon" onClick={showResume} onContextMenu={(e) => openMenu(e, [{ label: 'Open', run: showResume }, { label: 'Show in Finder', icon: <Folder />, run: () => openFolder([]) }, null, infoItem(() => setInfo({ icon: <FolderIcon />, name: 'Resume', rows: [['Kind', 'Folder'], ['Contains', `${sections.length} sections`], ['Where', 'Desktop']] }))])}><FolderIcon /><span>Resume</span></button>
+        <a className="desktop-icon pdf" href={site.resume} download onContextMenu={(e) => openMenu(e, [
+          { label: 'Open', icon: <Out />, run: () => visitTab(site.resume) }, { label: 'Download', icon: <Download />, run: download }, null,
+          infoItem(() => setInfo({ icon: <PdfIcon />, name: 'resume.pdf', rows: [['Kind', 'PDF document'], ['Where', 'Desktop']] })), { label: 'Copy Link', icon: <Copy />, run: () => copy(new URL(site.resume, location.href).href) },
+        ])}><PdfIcon /><span>download resume.pdf</span></a>
+        {live && folders.map((f, n) => {
+          const spot = { top: 236 + (n % 4) * 104, right: 10 + Math.floor(n / 4) * 100 }
+          const open = () => openFolder([f.name]), rename = (v: string) => { setNaming(null); if (v.trim()) setFolders((all) => all.map((x) => (x.id === f.id ? { ...x, name: v.trim().replace(/\//g, ':').slice(0, 40) } : x))) }
+          return naming === f.id
+            ? <div key={f.id} className="desktop-icon made" style={spot}><FolderIcon /><input defaultValue={f.name} aria-label="Folder name" autoFocus maxLength={40} onFocus={(e) => e.target.select()} onBlur={(e) => rename(e.target.value)}
+              onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = f.name; e.currentTarget.blur() } }} /></div>
+            : <button key={f.id} className="desktop-icon made" style={spot} onClick={open} onContextMenu={(e) => openMenu(e, [
+              { label: 'Open', run: open }, null, infoItem(() => setInfo({ icon: <FolderIcon />, name: f.name, rows: [['Kind', 'Folder'], ['Contains', '0 items'], ['Where', 'Desktop, in this browser only']] })),
+              { label: 'Rename', icon: <Pencil />, run: () => setNaming(f.id) }, null, { label: 'Move to Bin', icon: <Trash />, run: () => setFolders((all) => all.filter((x) => x.id !== f.id)) },
+            ])}><FolderIcon /><span>{f.name}</span></button>
+        })}
 
-        {win !== 'closed' && (
-          <div ref={winEl} className={`window${max ? ' maximized' : ''}${leaving ? ' w-close' : ''}${front === 'term' && terminalOpen && !termMin ? ' inactive' : ''}`}
-            style={{ ...(max ? { zIndex: front === 'resume' ? 4 : 2 } : at(drag.pos, front === 'resume' ? 4 : 2)), visibility: win === 'min' ? 'hidden' : undefined }} onPointerDown={() => setFront('resume')}>
+        {win('resume', 'window', (bar, traffic) => <>
             <aside className="sidebar">
-              <div className="sidebar-top" {...bar}><Traffic close={close} min={(e) => minimize('Resume', e.shiftKey)} max={() => setMax(!max)} /></div>
+              <div className="sidebar-top" {...bar}>{traffic}</div>
               <button className="sidebar-search" onClick={p.openSearch}><Search size={14} />Search</button>
               <button className="sidebar-me" onClick={() => go('about')}><img src={site.avatar} alt="" /><span><strong>{site.name}</strong><span>{site.title}</span></span></button>
               <nav className="tabs" ref={tabs} aria-label="Resume sections">
@@ -268,15 +323,19 @@ export default function Desktop(p: DesktopProps) {
               <div className="window-footer">{p.footer}</div>
             </div>
             {item && <QuickLook item={item} live={live} onClose={() => openCase(null)} />}
-          </div>
-        )}
+        </>)}
 
-        {live && terminalOpen && (
-          <div ref={termEl} className={`term-window${termMax ? ' maximized' : ''}${front === 'term' ? '' : ' inactive'}`} style={{ ...(termMax ? { zIndex: front === 'term' ? 5 : 3 } : at(termDrag.pos, front === 'term' ? 5 : 3)), visibility: termMin ? 'hidden' : undefined }} onPointerDown={() => setFront('term')}>
-            <Terminal goSection={go} openCase={(s) => { showResume(); openCase(s) }} toggleTheme={p.toggleTheme} exit={() => setTerminalOpen(false)}
-              titlebar={<div className="term-titlebar" {...termDrag.handlers}><Traffic close={() => setTerminalOpen(false)} min={(e) => minimize('Terminal', e.shiftKey)} max={() => setTermMax(!termMax)} /><span className="term-title">{site.handle}@portfolio — zsh</span></div>} />
-          </div>
-        )}
+        {live && <>
+          {win('terminal', 'term-window', (bar, traffic) => <Terminal goSection={go} openCase={showCase} toggleTheme={p.toggleTheme} exit={() => setTerminalOpen(false)} launch={launch} openUrl={openUrl} openFolder={openFolder} openCode={openCode}
+            titlebar={<div className="term-titlebar" {...bar}>{traffic}<span className="term-title">{site.handle}@portfolio — zsh</span></div>} />)}
+          {win('finder', 'app-window w-finder', (bar, traffic) => <Finder go={folder} frame={{ bar, traffic }} launch={launch} openUrl={openUrl} openCase={showCase} openCode={openCode} />)}
+          {win('safari', 'app-window w-safari', (bar, traffic) => <Safari go={page} frame={{ bar, traffic }} />)}
+          {lazyWin('code', (frame) => <LAZY.code frame={frame} go={doc} />)}
+          {lazyWin('claude', (frame) => <LAZY.claude frame={frame} hands={{ launch, openCase: showCase, toggleTheme: p.toggleTheme }} />)}
+          {lazyWin('telegram', (frame) => <LAZY.telegram frame={frame} contact={contact} />)}
+          {lazyWin('spotify', (frame) => <LAZY.spotify frame={frame} theme={p.theme} />)}
+          {lazyWin('postman', (frame) => <LAZY.postman frame={frame} />)}
+        </>}
 
         {aboutOpen && (
           <div className="about-card" role="dialog" aria-label="About">
@@ -287,6 +346,13 @@ export default function Desktop(p: DesktopProps) {
             <button className="ql-btn" onClick={() => { setAboutOpen(false); go('about') }}>More info…</button>
           </div>
         )}
+        {info && (
+          <div className="about-card info-card" role="dialog" aria-label={`${info.name} Info`} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setInfo(null) } }}>
+            <span className="traffic-group"><button className="traffic red" aria-label="Close" autoFocus onClick={() => setInfo(null)}><svg viewBox="0 0 8 8"><path d="m2 2 4 4M6 2 2 6" /></svg></button></span>
+            <span className="info-icon">{info.icon}</span><strong>{info.name}</strong>
+            <dl>{info.rows.map(([k, v]) => [<dt key={k}>{k}</dt>, <dd key={`${k}v`}>{v}</dd>])}</dl>
+          </div>
+        )}
         {live && notif && (
           <div className="macnotif" role="status">
             <button className="macnotif-main" onClick={() => { setNotif(false); go('hire') }}>
@@ -295,16 +361,16 @@ export default function Desktop(p: DesktopProps) {
             <button className="macnotif-close" aria-label="Dismiss" onClick={() => setNotif(false)}><Close size={11} /></button>
           </div>
         )}
-        <Dock items={[
-          { label: 'Resume', cls: 'i-resume', icon: <ResumeIcon />, running: win !== 'closed', run: showResume },
-          { label: 'Terminal', cls: 'i-dark', icon: <TermIcon />, running: terminalOpen, run: openTerm },
-          { label: 'Mail', cls: 'i-mail', icon: <MailIcon />, run: contact },
+        <Dock grow={magnify} items={[
+          ...(['finder', 'safari', 'resume', 'terminal', 'code', 'claude', 'telegram', 'spotify', 'postman', 'mail'] as const).map((a) => ({ label: appName[a], app: a, cls: appTint[a], icon: <AppGlyph app={a} />, running: a !== 'mail' && stateOf(a) !== 'closed', run: () => launch(a) })),
           null,
           { label: 'GitHub', cls: 'i-dark', icon: <Github size={26} />, href: site.github },
           ...(site.linkedin ? [{ label: 'LinkedIn', cls: 'i-in', icon: <LinkedIn size={24} />, href: site.linkedin }] : []),
           ...(site.x ? [{ label: 'X', cls: 'i-dark', icon: <XLogo size={24} />, href: site.x }] : []),
         ]} />
+        {ctx && <ContextMenu key={ctx.n} menu={ctx} close={() => setCtx((c) => (c === ctx ? null : c))} />}
       </div>
     </div>
+    </MenuContext.Provider>
   )
 }

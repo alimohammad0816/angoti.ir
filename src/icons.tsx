@@ -26,6 +26,13 @@ export const Contrast = (p: P) => <I {...p}><circle cx="12" cy="12" r="8.500" />
 export const Bell = (p: P) => <I {...p}><path d="M6 16.500V11a6 6 0 0 1 9-5.200M18 10v6.500M4 16.500h16M10 19.500a2.200 2.200 0 0 0 4 0M4 4l16 16" /></I>
 export const Link = (p: P) => <I {...p}><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" /></I>
 export const Expand = (p: P) => <I {...p}><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500" /></I>
+export const House = (p: P) => <I {...p}><path d="M4 11.500 12 4.500l8 7M6.500 10v9h11v-9" /></I>
+export const Rocket = (p: P) => <I {...p}><path d="M5 19 12 5l7 14M7.500 14.500h9" /></I>
+export const Picture = (p: P) => <I {...p}><rect x="3.500" y="5" width="17" height="14" rx="2.500" /><circle cx="9" cy="10" r="1.600" /><path d="m5 17 5-4 3 2.500 3-3 4 4" /></I>
+export const List = (p: P) => <I {...p}><path d="M8.500 6.500H20M8.500 12H20M8.500 17.500H20M4.500 6.500h.01M4.500 12h.01M4.500 17.500h.01" /></I>
+export const Lock = (p: P) => <I {...p}><rect x="5.500" y="10.500" width="13" height="9.500" rx="2" fill="currentColor" /><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500" /></I>
+export const Plus = (p: P) => <I {...p}><path d="M12 5v14M5 12h14" /></I>
+export const Reload = (p: P) => <I {...p}><path d="M19 12a7 7 0 1 1-2.200-5.100M19.500 3.500V8H15" /></I>
 export const Laptop = (p: P) => <I {...p}><rect x="5" y="5" width="14" height="10" rx="1.500" /><path d="M2.500 18.500h19" /></I>
 export const Wifi = ({ off, ...p }: P & { off?: boolean }) => <I {...p} strokeWidth={2.200}><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0" opacity={off ? 0.35 : 1} />{off && <path d="M4 4l16 16" />}</I>
 /** level: 0 to 1, or null when the browser does not tell */
@@ -43,3 +50,7 @@ export const LinkedIn = ({ size = 18, ...p }: P) => (
 export const XLogo = ({ size = 18, ...p }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden {...p}><path d="M5 4h3.500L19 20h-3.500Z" strokeWidth="1.900" /><path d="M19 4 13.200 10.500M10.600 13.400 5 20" strokeWidth="2" /></svg>
 )
+export const Copy = (p: P) => <I {...p}><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2.500" /><path d="M15.500 8.500V6.500A2.500 2.500 0 0 0 13 4H6.500A2.500 2.500 0 0 0 4 6.500V13a2.500 2.500 0 0 0 2.500 2.500h2" /></I>
+export const Info = (p: P) => <I {...p}><circle cx="12" cy="12" r="8.500" /><path d="M12 11v5M12 8v.1" /></I>
+export const Pencil = (p: P) => <I {...p}><path d="m4.500 19.500 1-4L16 5l3 3L8.500 18.500Z" /></I>
+export const Trash = (p: P) => <I {...p}><path d="M5 7h14M9.500 7V4.500h5V7M7 7l.8 12.500h8.400L17 7M10.500 10.500v5.500M13.500 10.500v5.500" /></I>

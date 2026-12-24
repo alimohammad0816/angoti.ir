@@ -21,6 +21,7 @@ export function genie(win: HTMLElement, icon: Element | null | undefined, back: 
   const strips = Array.from({ length: n }, (_, i) => {
     const strip = document.createElement('div')
     const copy = win.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('iframe').forEach((f) => f.remove()) // or every strip would load the page again
     copy.style.cssText = `position:absolute;left:0;top:${-i * step}px;width:${w}px;height:${h}px;max-height:none;margin:0;translate:none;animation:none;visibility:visible`
     strip.style.cssText = `width:${w}px;height:${Math.min(step + 1, h - i * step)}px`
     strip.append(copy)

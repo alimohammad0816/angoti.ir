@@ -1,7 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { availability, findCase, jobs, projects, sectionLabel, sections, site, type Section } from './content'
+import { ContextMenu, save, type OpenMenu } from './Menu'
+import { Contrast, Download, Laptop, Search as SearchIcon } from './icons'
 import Desktop, { type DesktopProps } from './Desktop'
 import { Moon, Sun } from './icons'
+import { appName, type AppId } from './AppIcons'
 import Spotlight, { type Command } from './Spotlight'
 
 const Scene = lazy(() => import('./Scene'))
@@ -62,6 +65,7 @@ export default function App() {
   const [loading, setLoading] = useState(webgl)
   const [terminal, setTerminal] = useState(false)
   const [search, setSearch] = useState(false)
+  const [launch, setLaunch] = useState<{ app: AppId } | null>(null)
 
   const target = useRef(inside ? 1 : 0)
   const zoom = useRef(target.current)
@@ -189,8 +193,8 @@ export default function App() {
     ...sections.map((s) => ({ group: 'Sections', label: sectionLabel[s], hint: 'go to tab', run: () => goSection(s) })),
     ...projects.map((p) => ({ group: 'Projects', label: p.name, hint: p.tagline, run: () => openCase(p.slug) })),
     ...jobs.map((j) => ({ group: 'Experience', label: j.name, hint: j.role, run: () => openCase(j.slug) })),
+    ...(['finder', 'safari', 'terminal', 'code', 'claude', 'telegram', 'spotify', 'postman'] as const).map((app) => ({ group: 'Apps', label: appName[app], hint: 'open', run: () => { enter(undefined, null); setLaunch({ app }) } })),
     { group: 'Actions', label: 'Toggle theme', hint: 'light or dark', run: toggleTheme },
-    { group: 'Actions', label: 'Open terminal', hint: 'for the curious', run: () => { enter(); setTerminal(true) } },
     { group: 'Actions', label: 'Download resume', hint: 'PDF', run: () => { const a = document.createElement('a'); a.href = site.resume; a.download = ''; a.click() } },
     { group: 'Actions', label: 'Email me', hint: site.email, run: () => { location.href = `mailto:${site.email}` } },
   ], [enter, goSection, openCase, toggleTheme])
@@ -198,15 +202,20 @@ export default function App() {
   const coarse = useMemo(() => matchMedia('(pointer: coarse)').matches, [])
   const mac = /Mac|iPhone|iPad/.test(navigator.userAgent)
   const shared: Omit<DesktopProps, 'live' | 'footer'> = {
-    theme, section, detail, terminalOpen: terminal, setTerminalOpen: setTerminal, goSection, openCase, toggleTheme, openSearch: () => setSearch(true), leave,
+    theme, section, detail, terminalOpen: terminal, setTerminalOpen: setTerminal, goSection, openCase, toggleTheme, openSearch: () => setSearch(true), leave, launch,
   }
+  const [ctx, setCtx] = useState<OpenMenu | null>(null)
   const footer = mode === 'scroll' ? 'keep scrolling for the next section' : coarse ? 'tap the menu bar icon to go back' : 'use ← → arrow keys to browse · esc to leave'
 
   return (
     <div className={`page${loading ? '' : ' is-ready'}`} ref={page}>
       <div className="vignette" />
       {webgl && (
-        <div className="stage">
+        <div className="stage" onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, items: [
+          { label: 'Open the Resume', icon: <Laptop />, run: () => enter() }, { label: 'Search…', icon: <SearchIcon />, run: () => setSearch(true) }, null,
+          { label: theme === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', icon: <Contrast />, run: toggleTheme }, { label: 'View', sub: (['interactive', 'scroll'] as const).map((m) => ({ label: m === 'scroll' ? 'Scroll' : 'Interactive', checked: mode === m, run: () => pickMode(m) })) }, null,
+          { label: 'Download resume.pdf', icon: <Download />, run: () => save(site.resume) }, { label: 'Hire Me…', run: () => goSection('hire') },
+        ] }) }}>
           <Suspense fallback={null}>
             <Scene ready={!loading} zoom={zoom} paused={settled && !loading} reducedMotion={reduced} onReady={() => setSceneReady(true)}
               screen={
@@ -248,6 +257,7 @@ export default function App() {
           {sections.map((s) => <button key={s} className={`rail-item${inside && s === section ? ' active' : ''}`} onClick={() => goSection(s)}><span>{sectionLabel[s]}</span><i /></button>)}
         </nav>
       )}
+      {ctx && <div className="site-menu"><ContextMenu key={`${ctx.x} ${ctx.y}`} menu={ctx} close={() => setCtx(null)} /></div>}
       {search && <Spotlight commands={commands} onClose={() => setSearch(false)} />}
       {loading && <Loading done={sceneReady} onExit={() => setLoading(false)} />}
     </div>

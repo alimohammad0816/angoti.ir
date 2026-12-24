@@ -222,20 +222,3 @@ export function ClockCenter({ now, children, onAvailable }: { now: Date; childre
   )
 }
 
-/** Right-click menu for the bare desktop. */
-export function ContextMenu({ at, items, close }: { at: { x: number; y: number }; items: ({ label: string; run: () => void } | null)[]; close: () => void }) {
-  const box = useRef<HTMLDivElement>(null)
-  useDismiss(true, box, close)
-  useEffect(() => { box.current?.querySelector('button')?.focus({ preventScroll: true }) }, [])
-  const move = (e: React.KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    const all = [...box.current!.querySelectorAll('button')], i = all.indexOf(document.activeElement as HTMLButtonElement)
-    all[(i + (e.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length].focus()
-  }
-  return (
-    <div className="mac-menu-panel context" role="menu" aria-label="Desktop" ref={box} style={{ left: at.x, top: at.y }} onKeyDown={move}>
-      {items.map((it, i) => it ? <button key={i} role="menuitem" className="mac-menu-item" onClick={() => { close(); it.run() }}>{it.label}</button> : <div key={i} className="mac-menu-sep" />)}
-    </div>
-  )
-}

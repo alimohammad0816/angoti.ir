@@ -37,6 +37,7 @@ export const site = {
   // Leave a link empty and it disappears from the dock and the hire tab.
   linkedin: 'https://www.linkedin.com/in/ali-angoti-173b61415',
   x: '',
+  telegram: '', // e.g. 'https://t.me/yourname'; adds a button to the Telegram window
   // POST endpoint for the contact form (Formspree, your own API…).
   // Left empty, the form opens the visitor's mail app instead.
   formEndpoint: 'https://formspree.io/f/xaejawyl',
@@ -354,6 +355,23 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Practices', items: ['Microservices', 'Design patterns', 'SOLID', 'DRY', 'KISS', 'Refactoring', 'Unit testing', 'Agile & Scrum', 'DevOps', 'MLOps'] },
   { group: 'Infra & Tools', items: ['Linux', 'Docker', 'Docker Compose', 'Nginx', 'OpenResty', 'Git', 'GitLab CI/CD', 'Grafana', 'REST', 'GraphQL'] },
   { group: 'Leadership', items: ['Business ownership', 'Start-up leadership', 'Start-up management', 'Early-stage ventures'] },
+]
+
+/** Safari's start page. `frame: true` only for sites that allow being shown inside another page. */
+export const bookmarks: { name: string; url: string; hue: number; cover?: string; frame?: boolean }[] = [
+  { name: 'Geodad', url: 'https://geodad.tech/en/', hue: 190, cover: '/projects/geodad.webp', frame: true },
+  { name: 'BeePlan', url: 'https://beeplan.ir/', hue: 215, cover: '/projects/beeplan.webp' },
+  { name: 'Liquid Glass', url: 'https://alimohammad0816.github.io/liquid-glass-components/', hue: 265, cover: '/projects/liquid-glass.webp', frame: true },
+  { name: 'Portal', url: 'https://github.com/alimohammad0816/portal', hue: 150, cover: '/projects/portal.webp' },
+  { name: 'GitHub', url: 'https://github.com/alimohammad0816', hue: 235 },
+  { name: 'LinkedIn', url: 'https://www.linkedin.com/in/ali-angoti-173b61415', hue: 205 },
+]
+
+/** Playlists in the Spotify window: any open.spotify.com playlist, album or track link. */
+export const music = [
+  { name: 'Coding Mode', url: 'https://open.spotify.com/playlist/37i9dQZF1DX5trt9i14X7j' },
+  { name: 'Deep Focus', url: 'https://open.spotify.com/playlist/37i9dQZF1DWZeKCadgRdKQ' },
+  { name: 'lofi beats', url: 'https://open.spotify.com/playlist/37i9dQZF1DWWQRwui0ExPn' },
 ]
 
 export const sections = ['about', 'experience', 'projects', 'skills', 'hire'] as const
