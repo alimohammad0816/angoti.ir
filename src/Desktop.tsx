@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { availability, findCase, sectionLabel, sections, site, type Section } from './content'
-import { Battery, Briefcase, Chevron, Close, Code, Download, Github, Grid, Laptop, LinkedIn, Mail, Moon, Person, Search, Sun, Wifi, XLogo } from './icons'
-import { ClockCenter, ContextMenu, ControlCenter, type ControlCenterProps } from './Extras'
+import { Briefcase, Chevron, Close, Code, Download, Github, Grid, Laptop, LinkedIn, Mail, Moon, Person, Search, Sun, XLogo } from './icons'
+import { ClockCenter, ContextMenu, ControlCenter, StatusIcons, type ControlCenterProps } from './Extras'
 import { genie } from './genie'
 import { QuickLook, SectionView } from './Sections'
 import Terminal from './Terminal'
@@ -99,7 +99,7 @@ function MenuBar({ menus, p, onAvailable, focus, setFocus }: Pick<ControlCenterP
         <button className="menubar-toggle" aria-label="Search" onClick={p.openSearch}><Search size={16} /></button>
         {availability.open && <button className="menubar-status" onClick={onAvailable}><i className="avail-dot" />available</button>}
         <button className="menubar-toggle theme" aria-label="Toggle theme" onClick={p.toggleTheme}>{p.theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}</button>
-        <span className="menubar-icons"><Wifi size={17} /><Battery size={21} /></span>
+        <StatusIcons />
         <ControlCenter theme={p.theme} toggleTheme={p.toggleTheme} focus={focus} setFocus={setFocus} />
         <ClockCenter now={now} onAvailable={onAvailable}><span className="date">{date} </span>{time}</ClockCenter>
       </div>

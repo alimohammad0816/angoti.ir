@@ -27,8 +27,13 @@ export const Bell = (p: P) => <I {...p}><path d="M6 16.500V11a6 6 0 0 1 9-5.200M
 export const Link = (p: P) => <I {...p}><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" /></I>
 export const Expand = (p: P) => <I {...p}><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500" /></I>
 export const Laptop = (p: P) => <I {...p}><rect x="5" y="5" width="14" height="10" rx="1.500" /><path d="M2.500 18.500h19" /></I>
-export const Wifi = (p: P) => <I {...p} strokeWidth={2.200}><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0" /></I>
-export const Battery = (p: P) => <I {...p}><rect x="2" y="7.500" width="17" height="9" rx="2.500" /><rect x="4" y="9.500" width="10" height="5" rx="1" fill="currentColor" stroke="none" /><path d="M21.500 11v2" /></I>
+export const Wifi = ({ off, ...p }: P & { off?: boolean }) => <I {...p} strokeWidth={2.200}><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0" opacity={off ? 0.35 : 1} />{off && <path d="M4 4l16 16" />}</I>
+/** level: 0 to 1, or null when the browser does not tell */
+export const Battery = ({ level = null, charging, ...p }: P & { level?: number | null; charging?: boolean }) => (
+  <I {...p}><rect x="2" y="7.500" width="17" height="9" rx="2.500" />
+    <rect x="4" y="9.500" width={Math.max(1, 13 * (level ?? 1))} height="5" rx="1" stroke="none" fill={charging ? '#1fa845' : level !== null && level <= 0.2 ? '#e0403a' : 'currentColor'} opacity={level === null ? 0.4 : 1} />
+    <path d="M21.500 11v2" />{charging && <path d="M11.500 5.500 7.500 12.500h5.500l-3.500 6" stroke="currentColor" strokeWidth={1.800} />}</I>
+)
 export const Github = ({ size = 18, ...p }: P) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden {...p}><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.070.550-.170.550-.380 0-.190-.010-.820-.010-1.490-2.010.370-2.530-.490-2.690-.940-.090-.230-.480-.940-.820-1.130-.280-.150-.680-.520-.010-.530.630-.010 1.080.580 1.230.820.720 1.210 1.870.870 2.330.660.070-.520.280-.870.510-1.070-1.780-.200-3.640-.890-3.640-3.950 0-.870.310-1.590.820-2.150-.080-.200-.360-1.020.080-2.120 0 0 .670-.210 2.200.820A7.600 7.600 0 0 1 8 3.870c.680 0 1.360.090 2 .270 1.530-1.040 2.200-.820 2.200-.820.440 1.100.160 1.920.080 2.120.510.560.820 1.270.820 2.150 0 3.070-1.870 3.750-3.650 3.950.290.250.540.730.540 1.480 0 1.070-.010 1.930-.010 2.200 0 .210.150.460.550.380A8 8 0 0 0 16 8c0-4.420-3.580-8-8-8Z" /></svg>
 )

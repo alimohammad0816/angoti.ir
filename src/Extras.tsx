@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { availability } from './content'
-import { Bell, Check, Contrast, Controls, Expand, Link, Moon, Sun } from './icons'
+import { Battery, Bell, Check, Contrast, Controls, Expand, Link, Moon, Sun, Wifi } from './icons'
 
 /** Close a popover on an outside press or Escape. */
 export function useDismiss(open: boolean, box: RefObject<HTMLElement | null>, close: () => void) {
@@ -14,6 +14,103 @@ export function useDismiss(open: boolean, box: RefObject<HTMLElement | null>, cl
     addEventListener('keydown', esc, true)
     return () => { removeEventListener('pointerdown', off); removeEventListener('keydown', esc, true) }
   }, [open, box])
+}
+
+/* The visitor's own battery and connection. Safari and Firefox share no battery
+   level, and no browser tells a page the network's name or lets it switch Wi-Fi. */
+type BatteryManager = EventTarget & { level: number; charging: boolean; chargingTime: number; dischargingTime: number }
+type Power = Pick<BatteryManager, 'level' | 'charging' | 'chargingTime' | 'dischargingTime'> | null
+function useBattery(): Power {
+  const [power, setPower] = useState<Power>(null)
+  useEffect(() => {
+    const events = ['levelchange', 'chargingchange', 'chargingtimechange', 'dischargingtimechange']
+    let b: BatteryManager | undefined, gone = false
+    const read = () => b && setPower({ level: b.level, charging: b.charging, chargingTime: b.chargingTime, dischargingTime: b.dischargingTime })
+    ;(navigator as { getBattery?: () => Promise<BatteryManager> }).getBattery?.().then((x) => {
+      if (gone) return
+      b = x
+      read()
+      events.forEach((e) => x.addEventListener(e, read))
+    }).catch(() => {})
+    return () => { gone = true; events.forEach((e) => b?.removeEventListener(e, read)) }
+  }, [])
+  return power
+}
+type Connection = EventTarget & { downlink?: number }
+function useNetwork() {
+  const link = (navigator as { connection?: Connection }).connection
+  const [net, setNet] = useState({ online: navigator.onLine, speed: link?.downlink })
+  useEffect(() => {
+    const read = () => setNet({ online: navigator.onLine, speed: link?.downlink })
+    addEventListener('online', read)
+    addEventListener('offline', read)
+    link?.addEventListener('change', read)
+    return () => { removeEventListener('online', read); removeEventListener('offline', read); link?.removeEventListener('change', read) }
+  }, [link])
+  return net
+}
+/** Round trip to this site, in ms. */
+function usePing(active: boolean) {
+  const [ms, setMs] = useState<number | null>(null)
+  useEffect(() => {
+    if (!active) return setMs(null)
+    const stop = new AbortController()
+    const ping = async () => {
+      try {
+        const t = performance.now()
+        await fetch(`/favicon.svg?${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: stop.signal })
+        setMs(Math.round(performance.now() - t))
+      } catch { if (!stop.signal.aborted) setMs(null) }
+    }
+    ping()
+    const id = setInterval(ping, 4000)
+    return () => { stop.abort(); clearInterval(id) }
+  }, [active])
+  return ms
+}
+const span = (s: number) => {
+  const m = Math.round(s / 60)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`
+}
+const powerText = (p: Power) => {
+  if (!p) return 'Not shared by this browser'
+  if (p.charging) return p.level === 1 ? 'Fully charged' : 'Charging'
+  return 'On battery'
+}
+const Rows = ({ rows }: { rows: [string, string][] }) => <dl className="st-rows">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+
+export function StatusIcons() {
+  const [open, setOpen] = useState<'wifi' | 'battery' | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+  useDismiss(!!open, box, () => setOpen(null))
+  const power = useBattery(), net = useNetwork()
+  const ping = usePing(open === 'wifi' && net.online)
+  const pct = power && `${Math.round(power.level * 100)}%`
+  const time = power && (power.charging ? power.chargingTime : power.dischargingTime)
+  const flip = (k: 'wifi' | 'battery') => setOpen(open === k ? null : k)
+  return (
+    <div className="cc menubar-icons" ref={box}>
+      <button className="menubar-toggle" aria-label={`Network: ${net.online ? 'connected' : 'offline'}`} aria-expanded={open === 'wifi'} onClick={() => flip('wifi')}><Wifi size={17} off={!net.online} /></button>
+      <button className="menubar-toggle batt" aria-label={`Battery: ${pct ?? 'level not shared by this browser'}`} aria-expanded={open === 'battery'} onClick={() => flip('battery')}>{pct && <span>{pct}</span>}<Battery size={21} level={power?.level} charging={power?.charging} /></button>
+      {open === 'wifi' && (
+        <div className="cc-panel status" role="dialog" aria-label="Network">
+          <div className="st-head"><strong>Network</strong><span className={net.online ? 'ok' : 'bad'}>{net.online ? 'Connected' : 'Offline'}</span></div>
+          {net.online
+            ? <Rows rows={[...(net.speed ? [['Speed (estimate)', `${net.speed >= 10 ? '10+' : net.speed} Mbps`] as [string, string]] : []), ['Response time', ping === null ? 'Measuring…' : `${ping} ms`]]} />
+            : <p>No connection. You can keep reading, but new images may not load.</p>}
+        </div>
+      )}
+      {open === 'battery' && (
+        <div className="cc-panel status" role="dialog" aria-label="Battery">
+          <div className="st-head"><strong>Battery</strong>{pct && <span>{pct}</span>}</div>
+          {power ? <>
+            <div className="st-bar"><i className={power.charging ? 'ok' : power.level <= 0.2 ? 'bad' : ''} style={{ width: pct! }} /></div>
+            <Rows rows={[['Status', powerText(power)], ...(time && Number.isFinite(time) ? [[power.charging ? 'Until full' : 'Remaining', span(time)] as [string, string]] : [])]} />
+          </> : <p>This browser does not share the battery level with websites.</p>}
+        </div>
+      )}
+    </div>
+  )
 }
 
 /* Liquid Glass: 0 is clear, 1 is fully tinted. Every glass surface reads --g. */
@@ -42,6 +139,7 @@ export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCe
   const [full, setFull] = useState(false)
   const [shared, setShared] = useState('')
   const box = useRef<HTMLDivElement>(null)
+  const power = useBattery(), net = useNetwork()
   useDismiss(open, box, () => setOpen(false))
   useEffect(() => {
     const f = () => setFull(!!document.fullscreenElement)
@@ -66,6 +164,10 @@ export function ControlCenter({ theme, toggleTheme, focus, setFocus }: ControlCe
       <button className="menubar-toggle" aria-label="Control Center" aria-expanded={open} onClick={() => setOpen(!open)}><Controls size={17} /></button>
       {open && (
         <div className="cc-panel" role="dialog" aria-label="Control Center">
+          <div className="cc-card cc-status">
+            <span><Wifi size={17} off={!net.online} />{net.online ? 'Connected' : 'Offline'}</span>
+            {power && <span><Battery size={21} level={power.level} charging={power.charging} />{Math.round(power.level * 100)}%</span>}
+          </div>
           <div className="cc-tiles">
             <Tile icon={<Contrast size={17} />} label="Dark Mode" state={theme === 'dark' ? 'On' : 'Off'} on={theme === 'dark'} run={toggleTheme} />
             <Tile icon={<Bell size={17} />} label="Focus" state={focus ? 'On' : 'Off'} on={focus} run={() => setFocus(!focus)} />
