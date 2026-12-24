@@ -27,7 +27,7 @@ export const site = {
   wordmark: 'ali',
   handle: 'ali', // terminal prompt: ali@portfolio
   title: 'Software Engineer',
-  stack: ['Python', 'FastAPI', 'Laravel', 'PostgreSQL', 'Docker'],
+  stack: ['Python', 'FastAPI', 'Go', 'PostgreSQL', 'Docker'],
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
   bio: 'Software developer with 7+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
