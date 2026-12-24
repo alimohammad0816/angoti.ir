@@ -30,7 +30,7 @@ export const site = {
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
   bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Most recently built backend services for national-scale mapping projects at MapIR; before that, led the back-end team of the Persian writing assistant Paknevis.',
-  highlights: ['6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
+  highlights: ['Founder of BeePlan', '6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
   // Leave a link empty and it disappears from the dock and the hire tab.
@@ -133,7 +133,7 @@ export const projects: CaseStudy[] = [
     links: { github: 'https://github.com/alimohammad0816/portal' },
   },
   {
-    slug: 'beeplan', name: 'BeePlan', kind: 'live product', role: 'Full-stack developer', year: 'Live now',
+    slug: 'beeplan', name: 'BeePlan', kind: 'live product', role: 'Founder & owner', year: 'Live now',
     tagline: 'Project and business management platform for Persian-speaking teams',
     cover: '/projects/beeplan.webp',
     metrics: [],
