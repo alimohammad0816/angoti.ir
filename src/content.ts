@@ -39,7 +39,7 @@ export const site = {
   x: '',
   // POST endpoint for the contact form (Formspree, your own API…).
   // Left empty, the form opens the visitor's mail app instead.
-  formEndpoint: '',
+  formEndpoint: 'https://formspree.io/f/xaejawyl',
 }
 
 export const availability = {
