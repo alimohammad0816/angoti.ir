@@ -34,7 +34,7 @@ export const site = {
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
   // Leave a link empty and it disappears from the dock and the hire tab.
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/ali-angoti-173b61415',
   x: '',
   // POST endpoint for the contact form (Formspree, your own API…).
   // Left empty, the form opens the visitor's mail app instead.
