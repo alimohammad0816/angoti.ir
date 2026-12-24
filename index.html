@@ -15,10 +15,7 @@
     <meta property="og:title" content="%title%" />
     <meta property="og:description" content="%desc%" />
     <meta name="twitter:card" content="summary" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- fonts load in the background: "print" keeps them from holding up the first paint -->
-    <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" />
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/space-grotesk.woff2" />
     <style>
       #resume-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .no-js .boot, .no-app .boot { display: none; }

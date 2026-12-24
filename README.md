@@ -15,3 +15,5 @@ Interactive 3D portfolio: React, three.js, Vite. Static, no backend.
 - Pushing to `main` deploys to GitHub Pages (`.github/workflows/deploy.yml`). In the repository, set Settings → Pages → Source to "GitHub Actions" and the custom domain to `angoti.ir`.
 
 On screens up to 820 px wide the desktop becomes an iPhone: `src/Phone.tsx` and `src/phone.css` hold the Home Screen, full-screen apps, Dynamic Island and Control Center. The apps themselves are the same components. The 3D MacBook becomes an iPhone 15 Pro Max there; `site.iphone` in `src/content.ts` sets its titanium colour.
+
+The fonts (Inter and Space Grotesk, SIL Open Font License) are in `src/fonts`, so the site needs nothing from Google.
