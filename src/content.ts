@@ -27,11 +27,17 @@ export const site = {
   wordmark: 'ali',
   handle: 'ali', // terminal prompt: ali@portfolio
   title: 'Software Engineer',
-  stack: ['Python', 'FastAPI', 'Go', 'PostgreSQL', 'Docker'],
+  /** What I work on, and with which tools. Shown on the first page; the full list is `skills`. */
+  focus: [
+    { area: 'Backend', tools: ['Python', 'FastAPI', 'Go', 'PostgreSQL'] },
+    { area: 'Geospatial', tools: ['PostGIS', 'Oracle Spatial', 'GDAL'] },
+    { area: 'Web & 3D', tools: ['JavaScript', 'Next.js', 'Three.js'] },
+    { area: 'Infrastructure', tools: ['Docker', 'GitLab CI/CD', 'Nginx'] },
+  ],
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
   bio: 'Software developer with 7+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
-  highlights: ['Founder of BeePlan', 'CEO of AAGP', '7+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
+  highlights: ['Founder of BeePlan', 'CEO of AAGP', '7+ years in production', "Master's in Software Engineering"],
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
   // Leave a link empty and it disappears from the dock and the hire tab.
@@ -348,7 +354,7 @@ export const repos: { name: string; text: string; tech: string }[] = [
 ]
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Languages', items: ['Python', 'PHP', 'C#', 'JavaScript'] },
+  { group: 'Languages', items: ['Python', 'Go', 'PHP', 'C#', 'JavaScript'] },
   { group: 'Frameworks', items: ['FastAPI', 'Django', 'Flask', 'Celery', 'Scrapy', 'Laravel', 'Lumen', 'SQLAlchemy', 'MongoEngine', 'Next.js', 'Three.js'] },
   { group: 'Geospatial', items: ['PostGIS', 'Oracle Spatial', 'GeoAlchemy', 'Shapely', 'PyProj', 'GDAL'] },
   { group: 'Data', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Oracle', 'InfluxDB', 'Elasticsearch', 'RabbitMQ'] },

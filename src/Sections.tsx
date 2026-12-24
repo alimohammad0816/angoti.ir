@@ -24,8 +24,8 @@ function About() {
       <img className="avatar" src={site.avatar} alt={site.name} draggable={false} />
       <h1>{site.name}</h1>
       <h2>{site.title}</h2>
-      <p className="tagline">{site.stack.join(' • ')}</p>
       <p className="lede">{site.bio}</p>
+      <dl className="focus">{site.focus.map((f) => <div key={f.area}><dt>{f.area}</dt><dd>{f.tools.map((t) => t.replace(/ /g, '\u00a0')).join(', ')}</dd></div>)}</dl>
       <Chips items={site.highlights} />
     </section>
   )

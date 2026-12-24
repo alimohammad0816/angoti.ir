@@ -9,7 +9,7 @@ function contentPlugin(): Plugin {
   const title = `${site.name} — ${site.title}`
   const desc = `${title}. ${site.bio}`.slice(0, 300)
   const resume = `
-    <h1>${esc(site.name)}</h1><p>${esc(site.title)} — ${esc(site.stack.join(', '))}</p><p>${esc(site.bio)}</p>
+    <h1>${esc(site.name)}</h1><p>${esc(site.title)}</p><ul>${site.focus.map((f) => `<li>${esc(f.area)}: ${esc(f.tools.join(', '))}</li>`).join('')}</ul><p>${esc(site.bio)}</p>
     <h2>Experience</h2><ul>${jobs.map((j) => `<li><strong>${esc(j.role)}, ${esc(j.name)}</strong> (${esc(j.year)}) — ${esc(j.summary)}</li>`).join('')}</ul>
     <h2>Projects</h2><ul>${projects.map((p) => `<li><strong>${esc(p.name)}</strong> — ${esc(p.tagline)}</li>`).join('')}</ul>
     <h2>Skills</h2><p>${esc(skills.flatMap((s) => s.items).join(', '))}</p>

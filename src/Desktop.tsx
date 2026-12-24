@@ -342,7 +342,7 @@ export default function Desktop(p: DesktopProps) {
             <span className="traffic-group"><button className="traffic red" aria-label="Close" autoFocus onClick={() => setAboutOpen(false)}><svg viewBox="0 0 8 8"><path d="m2 2 4 4M6 2 2 6" /></svg></button></span>
             <Laptop size={74} strokeWidth={0.9} />
             <strong>{site.name}</strong><span>{site.title}</span>
-            <dl><dt>Stack</dt><dd>{site.stack.slice(0, 3).join(', ')}</dd><dt>Built with</dt><dd>React, three.js, Vite</dd></dl>
+            <dl><dt>Focus</dt><dd>{site.focus.map((f) => f.area).join(', ')}</dd><dt>Built with</dt><dd>React, three.js, Vite</dd></dl>
             <button className="ql-btn" onClick={() => { setAboutOpen(false); go('about') }}>More info…</button>
           </div>
         )}

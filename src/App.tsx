@@ -241,7 +241,7 @@ export default function App() {
             <button className="theme-toggle" aria-label="Toggle theme" onClick={toggleTheme}>{theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}</button>
           </div>
         </header>
-        <div className="mobile-intro"><p className="mobile-name">{site.name}</p><p className="mobile-stack">{site.stack.join(' • ')}</p></div>
+        <div className="mobile-intro"><p className="mobile-name">{site.name}</p><p className="mobile-stack">{site.focus.map((f) => f.area).join(' • ')}</p></div>
         <div className="hint">{mode === 'scroll' ? <>scroll to explore <span className="cue"><i /><i /></span></> : `${coarse ? 'tap' : 'click'} the screen to read the resume`}</div>
         <span className="corner left">{site.title}</span>
         <span className="corner right">© {new Date().getFullYear()}</span>

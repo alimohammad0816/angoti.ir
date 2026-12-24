@@ -35,7 +35,7 @@ export const home: FsNode = folder('~', [
     ...([['Finder', 'finder'], ['Safari', 'safari'], ['Resume', 'resume'], ['Terminal', 'terminal'], ['VS Code', 'code'], ['Claude', 'claude'], ['Telegram', 'telegram'], ['Spotify', 'spotify'], ['Postman', 'postman'], ['Mail', 'mail']] as const).map(([n, app]): FsNode => ({ name: `${n}.app`, kind: 'app', app })),
   ]),
   folder('Documents', [
-    text('about.md', [`# ${site.name}`, site.title, '', site.bio, '', ...site.highlights.map((h) => `- ${h}`)]),
+    text('about.md', [`# ${site.name}`, site.title, '', site.bio, '', ...site.focus.map((f) => `${f.area}: ${f.tools.join(', ')}`), '', ...site.highlights.map((h) => `- ${h}`)]),
     text('skills.md', ['# Skills', '', ...skills.map((s) => `${s.group}: ${s.items.join(', ')}`)]),
     text('contact.md', ['# Contact', '', availability.open && availability.headline, `Email: ${site.email}`, `GitHub: ${site.github}`, site.linkedin && `LinkedIn: ${site.linkedin}`]),
     text('repositories.md', ['# Smaller repositories', '', ...repos.map((r) => `${r.name} (${r.tech}): ${r.text}`)]),
