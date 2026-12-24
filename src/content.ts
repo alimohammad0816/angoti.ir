@@ -29,7 +29,7 @@ export const site = {
   stack: ['Python', 'FastAPI', 'Laravel', 'PostgreSQL', 'Docker'],
   avatar: '/avatar.webp',
   resume: '/resume.pdf',
-  bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Most recently built backend services for national-scale mapping projects at MapIR; before that, led the back-end team of the Persian writing assistant Paknevis.',
+  bio: 'Software developer with 6+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
   highlights: ['Founder of BeePlan', '6+ years in production', 'Backend & system design', 'Geospatial services', "Master's in Software Engineering"],
   email: 'alimohammad0816@gmail.com',
   github: 'https://github.com/alimohammad0816',
@@ -55,6 +55,23 @@ export const services = [
 ]
 
 export const jobs: Job[] = [
+  {
+    slug: 'geodad', name: 'Geodad', kind: 'work', role: 'Head of Software Engineering', year: 'Apr 2026 — now',
+    tagline: 'Geomatics, spatial technology and AI',
+    summary: 'Consulting engineers in geomatics since 1998: surveying, photogrammetry, remote sensing, GIS and geospatial AI.',
+    bullets: [
+      'Lead software engineering, full-time and on site in Tehran.',
+      'Work across Python and FastAPI services, Next.js and Three.js on the web, and spatial data in PostGIS.',
+      'Cover DevOps, MLOps and software deployment.',
+    ],
+    metrics: [],
+    story: {
+      context: 'Geodad works in every branch of geomatics, from field surveying and laser scanning to GIS platforms, 3D city models and geospatial AI.',
+      built: 'Leading the company’s software engineering: Python and FastAPI on the backend, Next.js and Three.js on the web, PostgreSQL and PostGIS for spatial data, plus DevOps, MLOps and deployment.',
+    },
+    tech: ['Python', 'FastAPI', 'JavaScript', 'Next.js', 'Three.js', 'PostgreSQL', 'PostGIS', 'DevOps', 'MLOps'],
+    links: { live: 'https://geodad.tech/' },
+  },
   {
     slug: 'mapir', name: 'MapIR', kind: 'work', role: 'Backend Developer', year: '2024 — 2026',
     tagline: 'Geospatial infrastructure and national-scale mapping services',
@@ -220,11 +237,11 @@ export const repos: { name: string; text: string; tech: string }[] = [
 ]
 
 export const skills: { group: string; items: string[] }[] = [
-  { group: 'Languages', items: ['Python', 'PHP', 'C#'] },
-  { group: 'Frameworks', items: ['FastAPI', 'Django', 'Flask', 'Celery', 'Scrapy', 'Laravel', 'Lumen', 'SQLAlchemy', 'MongoEngine'] },
+  { group: 'Languages', items: ['Python', 'PHP', 'C#', 'JavaScript'] },
+  { group: 'Frameworks', items: ['FastAPI', 'Django', 'Flask', 'Celery', 'Scrapy', 'Laravel', 'Lumen', 'SQLAlchemy', 'MongoEngine', 'Next.js', 'Three.js'] },
   { group: 'Geospatial', items: ['PostGIS', 'Oracle Spatial', 'GeoAlchemy', 'Shapely', 'PyProj', 'GDAL'] },
   { group: 'Data', items: ['PostgreSQL', 'MongoDB', 'Redis', 'Oracle', 'InfluxDB', 'Elasticsearch', 'RabbitMQ'] },
-  { group: 'Practices', items: ['Microservices', 'Design patterns', 'SOLID', 'DRY', 'KISS', 'Refactoring', 'Unit testing', 'Agile & Scrum'] },
+  { group: 'Practices', items: ['Microservices', 'Design patterns', 'SOLID', 'DRY', 'KISS', 'Refactoring', 'Unit testing', 'Agile & Scrum', 'DevOps', 'MLOps'] },
   { group: 'Infra & Tools', items: ['Linux', 'Docker', 'Docker Compose', 'Nginx', 'OpenResty', 'Git', 'GitLab CI/CD', 'Grafana', 'REST', 'GraphQL'] },
 ]
 
