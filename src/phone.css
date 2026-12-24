@@ -1,5 +1,5 @@
 /* The iPhone version (Phone.tsx). Loaded after os.css, whose narrow-screen rules it builds on. */
-.os-overlay .phone { --top: calc(54px + env(safe-area-inset-top)); --bot: calc(26px + env(safe-area-inset-bottom)); position: relative; overflow: hidden; }
+.screen.phone { --top: calc(54px + env(safe-area-inset-top)); --bot: calc(26px + env(safe-area-inset-bottom)); position: relative; overflow: hidden; }
 .phone .desktop { position: absolute; inset: 0; display: block; overflow: hidden; }
 .phone .desktop::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#0a0e1a8c, #0a0e1a38 34%, #0a0e1a4d 70%, #0a0e1a8c); }
 
@@ -63,3 +63,9 @@
 .pc-round { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; } .pc-round.on { background: #fff; color: #1b1b22; }
 .pc-level { position: relative; grid-row: span 2; overflow: hidden; border-radius: 34px; touch-action: none; } .pc-level i { position: absolute; inset: 0; background: #fff; transform-origin: bottom; } .pc-level span { position: absolute; inset: auto 0 18px; display: grid; place-items: center; } .pc-level span.on { color: #3a3a44; }
 @media (prefers-reduced-transparency: reduce) { .pc { background: #12151f; } }
+
+/* its copy on the 3D iPhone: 6.7-inch screen size, no blur, since every camera move redraws it */
+.screen-content.on-phone { width: 430px; height: 932px; border-radius: 55px; } .screen-content.on-phone::after { display: none; }
+.on-phone .ph-widgets { display: grid; margin-bottom: 26px; } .on-phone .ph-widget { min-height: 166px; padding: 16px; } .on-phone .ph-home .dock-icon { width: 64px; height: 64px; } .on-phone .ph-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 22px; }
+.on-phone :is(.ph-widget, .ph-search, .ph-dock) { backdrop-filter: none; } .on-phone .ph-dock { background: color-mix(in srgb, var(--glass) 62%, transparent); }
+@media (max-width: 820px) and (max-height: 500px) { .hint { bottom: 12px; } }

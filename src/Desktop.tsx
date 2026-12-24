@@ -4,7 +4,7 @@ import { availability, bookmarks, findCase, jobs, projects, sectionLabel, sectio
 import { ClockCenter, ControlCenter, StatusIcons, type ControlCenterProps } from './Extras'
 import Finder from './Finder'
 import type { App } from './fs'
-import { Briefcase, Chevron, Close, Code, Contrast, Copy, Download, Folder, Github, Grid, Laptop, LinkedIn, Mail, Moon, Out, Pencil, Person, Picture, Plus, Search, Sun, Trash, XLogo } from './icons'
+import { Briefcase, Chevron, Close, Code, Contrast, Copy, Download, Folder, Github, Grid, Laptop, LinkedIn, Mail, Moon, Out, Pencil, Person, Phone, Picture, Plus, Search, Sun, Trash, XLogo } from './icons'
 import { byTouch, ContextMenu, copy, fieldItems, imageItems, infoItem, linkItems, MenuContext, textAt, textItems, visitTab, type Info, type MenuItem, type OpenMenu } from './Menu'
 import Safari from './Safari'
 import { QuickLook, SectionView } from './Sections'
@@ -261,7 +261,7 @@ export default function Desktop(p: DesktopProps) {
     { label: 'New Finder Window', run: () => openFolder([]) }, { label: 'Open in Terminal', run: openTerm }, null,
     { label: 'Change Wallpaper', icon: <Picture />, sub: Object.keys(wallpapers).map((n) => ({ label: n, checked: (wallpapers[paper] === undefined ? 'Default' : paper) === n, run: () => setPaper(n) })) },
     { label: p.theme === 'dark' ? 'Use Light Appearance' : 'Use Dark Appearance', icon: <Contrast />, run: p.toggleTheme }, null,
-    { label: 'Search…', icon: <Search />, run: p.openSearch }, { label: 'Download resume.pdf', icon: <Download />, run: download }, { label: 'Back to the Laptop', icon: <Laptop />, run: p.leave },
+    { label: 'Search…', icon: <Search />, run: p.openSearch }, { label: 'Download resume.pdf', icon: <Download />, run: download }, { label: phone ? 'Back to the iPhone' : 'Back to the Laptop', icon: phone ? <Phone /> : <Laptop />, run: p.leave },
   ]
   const windowItems = (a: App): MenuItem[] => [{ label: 'Minimize', run: () => controls.current[a]?.min() }, { label: 'Zoom', run: () => controls.current[a]?.zoom() }, { label: 'Close Window', icon: <Close />, run: () => controls.current[a]?.close() }]
   const dockItems = (a: AppId): MenuItem[] => {

@@ -183,6 +183,59 @@ function Laptop({ screen, screenRef }: { screen: ReactNode; screenRef: RefObject
   )
 }
 
+/* ── iPhone 15 Pro Max, on narrow screens ───────────────────────
+   Real size 159.9 × 76.7 × 8.25 mm; one unit here is 4 mm. */
+const PW = 19.18
+const PH = 39.98
+const PT = 2.06
+const PSCREEN_W = 17.8
+const PSCREEN_H = 38.6
+const PHONE_Y = 10
+export const titanium = {
+  natural: { frame: '#b8aea0', back: '#a0988b' },
+  blue: { frame: '#566784', back: '#3c4a63' },
+  white: { frame: '#efece6', back: '#f2f0eb' },
+  black: { frame: '#615f5c', back: '#2b2b2c' },
+}
+export type Titanium = keyof typeof titanium
+
+function Phone({ screen, screenRef, color }: { screen: ReactNode; screenRef: RefObject<THREE.Group | null>; color: Titanium }) {
+  const { frame, back } = titanium[color]
+  const metal = <meshStandardMaterial color={frame} metalness={0.35} roughness={0.42} />
+  const Button = ({ side, y, len }: { side: 1 | -1; y: number; len: number }) => (
+    <RoundedBox args={[0.3, len, 0.72]} radius={0.12} smoothness={3} position={[side * (PW / 2 + 0.02), y, 0]}>{metal}</RoundedBox>
+  )
+  const Lens = ({ x, y }: { x: number; y: number }) => (
+    <group position={[x, y, -0.3]} rotation-x={Math.PI / 2}>
+      <mesh><cylinderGeometry args={[1.92, 1.92, 0.5, 40]} />{metal}</mesh>
+      <mesh position={[0, -0.03, 0]}><cylinderGeometry args={[1.66, 1.66, 0.5, 40]} /><meshStandardMaterial color="#08090c" roughness={0.12} metalness={0.4} /></mesh>
+      <mesh position={[0, -0.05, 0]}><cylinderGeometry args={[0.72, 0.72, 0.5, 32]} /><meshStandardMaterial color="#1b2238" roughness={0.05} metalness={0.7} /></mesh>
+    </group>
+  )
+  return (
+    <group ref={screenRef} position={[0, PHONE_Y, 0]}>
+      <Slab w={PW} h={PH} t={PT} r={2.7} bevel={0.34}>{metal}</Slab>
+      {/* antenna lines */}
+      {[-1, 1].map((x) => [-1, 1].map((y) => (
+        <mesh key={`${x}${y}`} position={[x * (PW / 2), y * 15.2, 0]}><boxGeometry args={[0.02, 0.3, PT - 0.7]} /><meshStandardMaterial color={back} roughness={0.7} /></mesh>
+      )))}
+      {/* Action button and volume on the left, side button on the right */}
+      <Button side={-1} y={11.6} len={1.9} /><Button side={-1} y={8} len={3.1} /><Button side={-1} y={4.2} len={3.1} /><Button side={1} y={6.8} len={5} />
+      {/* front glass */}
+      <mesh position={[0, 0, PT / 2 + 0.03]}><shapeGeometry args={[slab(PW - 0.5, PH - 0.5, 2.85), 24]} /><meshBasicMaterial color="#050506" toneMapped={false} /></mesh>
+      <Html transform className="screen-html" scale={PSCREEN_W / 10.75} position={[0, 0, PT / 2 + 0.05]} zIndexRange={[10, 0]}>{screen}</Html>
+      {/* matte back glass and the cameras */}
+      <mesh position={[0, 0, -PT / 2 - 0.03]} rotation-y={Math.PI}><shapeGeometry args={[slab(PW - 0.5, PH - 0.5, 2.85), 24]} /><meshStandardMaterial color={back} roughness={0.55} metalness={0.25} /></mesh>
+      <group position={[3.85, 14.2, -PT / 2 - 0.2]}>
+        <Slab w={10} h={10} t={0.5} r={2.4} bevel={0.16}><meshStandardMaterial color={back} roughness={0.3} metalness={0.35} /></Slab>
+        <Lens x={2.35} y={2.35} /><Lens x={2.35} y={-2.35} /><Lens x={-2.2} y={0} />
+        <mesh position={[-2.6, 3.4, -0.26]} rotation-y={Math.PI}><circleGeometry args={[0.72, 28]} /><meshStandardMaterial color="#f3ead2" roughness={0.4} /></mesh>
+        <mesh position={[-2.6, -3.4, -0.26]} rotation-y={Math.PI}><circleGeometry args={[0.66, 28]} /><meshStandardMaterial color="#0a0a0d" roughness={0.2} /></mesh>
+      </group>
+    </group>
+  )
+}
+
 /* ── Motion ────────────────────────────────────────────────── */
 export type SceneProps = {
   ready: boolean
@@ -191,10 +244,12 @@ export type SceneProps = {
   paused: boolean
   reducedMotion: boolean
   screen: ReactNode
+  /** show the iPhone, in this colour, instead of the MacBook */
+  phone: Titanium | null
   onReady: () => void
 }
 
-function Rig({ ready, zoom, reducedMotion, screen }: Omit<SceneProps, 'paused' | 'onReady'>) {
+function Rig({ ready, zoom, reducedMotion, screen, phone }: Omit<SceneProps, 'paused' | 'onReady'>) {
   const body = useRef<THREE.Group>(null)
   const lid = useRef<THREE.Group>(null)
   const look = useRef(new THREE.Vector3(0, 10, 0))
@@ -210,8 +265,8 @@ function Rig({ ready, zoom, reducedMotion, screen }: Omit<SceneProps, 'paused' |
     const b = body.current!
     const k = reducedMotion ? 1000 : 4
     b.rotation.x = damp(b.rotation.x, ready ? (Math.cos(t / 9) / 15) * calm : 0, k, dt)
-    b.rotation.y = damp(b.rotation.y, ready ? (Math.sin(t / 9) / 6.5) * calm : -0.6, k, dt)
-    b.rotation.z = damp(b.rotation.z, ready ? (Math.sin(t / 9) / 15) * calm : 0, k, dt)
+    b.rotation.y = damp(b.rotation.y, ready ? (phone ? -0.34 + Math.sin(t / 3) * 0.2 : Math.sin(t / 9) / 6.5) * calm : phone ? -Math.PI : -0.6, phone ? k * 0.6 : k, dt)
+    b.rotation.z = damp(b.rotation.z, ready ? (Math.sin(t / 9) / (phone ? 30 : 15)) * calm : 0, k, dt)
     b.position.y = damp(b.position.y, ready ? Math.sin(t) * 0.55 * calm : -30, k, dt)
 
     const cam = camera as THREE.PerspectiveCamera
@@ -221,12 +276,17 @@ function Rig({ ready, zoom, reducedMotion, screen }: Omit<SceneProps, 'paused' |
 
     home.set(pointer.x * 7 * calm, 16 + pointer.y * 4 * calm, Math.max(80, 25 / tanH))
     homeLook.set(0, 10, 0)
+    if (phone) { // about half the height, a little below the middle, under the name
+      const d = Math.max(PH / (cam.aspect > 0.52 ? 0.5 : 0.54) / tanV, (PW * 1.5) / tanH) / 2
+      home.set(pointer.x * 7 * calm, PHONE_Y + 4 + pointer.y * 4 * calm, d)
+      homeLook.y = PHONE_Y + d * tanV * 0.13
+    }
     lid.current!.getWorldPosition(nearLook)
     lid.current!.getWorldDirection(dir)
     up.setFromMatrixColumn(lid.current!.matrixWorld, 1).normalize()
-    const byH = SCREEN_H / 2 / tanV, byW = SCREEN_W / 2 / tanH
-    const dist = cam.aspect > 1 ? Math.min(byH, byW) * 0.98 : byW * 1.04
-    nearLook.addScaledVector(up, 0.12)
+    const byH = (phone ? PSCREEN_H : SCREEN_H) / 2 / tanV, byW = (phone ? PSCREEN_W : SCREEN_W) / 2 / tanH
+    const dist = phone ? Math.min(byH, byW) : cam.aspect > 1 ? Math.min(byH, byW) * 0.98 : byW * 1.04
+    if (!phone) nearLook.addScaledVector(up, 0.12)
     near.copy(nearLook).addScaledVector(dir, dist)
 
     home.lerp(near, ease)
@@ -238,8 +298,8 @@ function Rig({ ready, zoom, reducedMotion, screen }: Omit<SceneProps, 'paused' |
   })
 
   return (
-    <group ref={body} position={[0, -30, 0]} rotation={[0, -0.6, 0]}>
-      <Laptop screen={screen} screenRef={lid} />
+    <group ref={body} position={[0, -30, 0]} rotation={[0, phone ? -Math.PI : -0.6, 0]}>
+      {phone ? <Phone screen={screen} screenRef={lid} color={phone} /> : <Laptop screen={screen} screenRef={lid} />}
     </group>
   )
 }
@@ -257,9 +317,10 @@ export default function Scene({ paused, onReady, ...rig }: SceneProps) {
     return () => document.removeEventListener('visibilitychange', f)
   }, [])
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 30, 150], fov: 35 }} frameloop={paused || hidden ? 'never' : 'always'}>
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 30, 150], fov: 35, near: 1 }} frameloop={paused || hidden ? 'never' : 'always'}>
       <directionalLight position={[-20, 40, 40]} intensity={1.9} />
-      <Rig {...rig} />
+      {rig.phone && <directionalLight position={[50, 20, 25]} intensity={2.2} />}
+      <Rig key={rig.phone ? 'phone' : 'laptop'} {...rig} />
       <Environment resolution={256} frames={1}>
         <color attach="background" args={['#26262e']} />
         <Lightformer intensity={3.2} position={[0, 12, 0]} rotation-x={Math.PI / 2} scale={[18, 12, 1]} color="#f4f4ff" />
@@ -267,7 +328,7 @@ export default function Scene({ paused, onReady, ...rig }: SceneProps) {
         <Lightformer intensity={1.2} position={[10, 2, 4]} rotation-y={-Math.PI / 2.5} scale={[8, 5, 1]} color="#ffe6da" />
         <Lightformer intensity={0.7} position={[0, 0, 12]} scale={[14, 3, 1]} color="#ffd9d2" />
       </Environment>
-      <ContactShadows key={rig.ready ? 'on' : 'intro'} frames={rig.ready ? 120 : 1} resolution={256} position={[0, -4, 0]} opacity={0.45} scale={90} blur={1.8} far={25} />
+      <ContactShadows key={`${rig.ready}${!!rig.phone}`} frames={rig.ready ? 120 : 1} resolution={256} position={[0, rig.phone ? -13 : -4, 0]} opacity={0.45} scale={90} blur={1.8} far={25} />
       <Ready onReady={onReady} />
     </Canvas>
   )

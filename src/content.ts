@@ -35,6 +35,7 @@ export const site = {
     { area: 'Infrastructure', tools: ['Docker', 'GitLab CI/CD', 'Nginx'] },
   ],
   avatar: '/avatar.webp',
+  iphone: 'black' as 'natural' | 'blue' | 'white' | 'black', // titanium colour of the 3D iPhone on phones
   resume: '/resume.pdf',
   bio: 'Software developer with 7+ years in production environments, specializing in system and software design. Proficient in Python design patterns, delivering scalable and efficient solutions with a strong focus on quality and reliability. Currently Head of Software Engineering at Geodad, CEO and chairman of AAGP, and founder of BeePlan; before that, built backend services for national-scale mapping projects at MapIR.',
   highlights: ['Founder of BeePlan', 'CEO of AAGP', '7+ years in production', "Master's in Software Engineering"],

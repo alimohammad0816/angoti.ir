@@ -5,7 +5,7 @@ import { availability, site, type Section } from './content'
 import type { DesktopProps } from './Desktop'
 import { useBattery, useControls, useNetwork } from './Extras'
 import type { App } from './fs'
-import { Battery, Bell, Briefcase, Check, Contrast, Download, Expand, Github, Grid, Laptop, Link, LinkedIn, Mail, Moon, Search, Sun, Wifi, XLogo } from './icons'
+import { Battery, Bell, Briefcase, Check, Contrast, Download, Expand, Github, Grid, Link, LinkedIn, Mail, Moon, Phone, Search, Sun, Wifi, XLogo } from './icons'
 import type { WinControls, WinState } from './Windows'
 
 /* The iPhone version, for narrow screens: Home Screen, full-screen apps, Dynamic Island, Control Center. */
@@ -124,7 +124,7 @@ export function PhoneHome({ hidden, launch, go, search, leave, menu }: {
           {site.linkedin && <Icon name="LinkedIn" cls="i-in" icon={<LinkedIn size={30} />} href={site.linkedin} />}
           {site.x && <Icon name="X" cls="i-dark" icon={<XLogo size={28} />} href={site.x} />}
           <Icon name="Resume PDF" cls="ph-t3" icon={<PdfIcon />} href={site.resume} download />
-          <Icon name="MacBook" cls="ph-t4" icon={<Laptop size={32} />} run={leave} />
+          <Icon name="iPhone" cls="ph-t4" icon={<Phone size={32} />} run={leave} />
         </div>
       </div>
       <button className="ph-search" onClick={search}><Search size={13} />Search</button>
@@ -248,7 +248,7 @@ function PhoneControls({ p, song, focus, setFocus, close, launch, download }: { 
         <Round label={c.shared || 'Share'} icon={c.shared === 'Copied' ? <Check size={24} /> : <Link size={24} />} run={c.share} />
         <Round label="Search" icon={<Search size={24} />} run={then(p.openSearch)} />
         <Round label="Download resume.pdf" icon={<Download size={24} />} run={download} />
-        <Round label="Back to the MacBook" icon={<Laptop size={25} />} run={then(p.leave)} />
+        <Round label="Back to the iPhone" icon={<Phone size={25} />} run={then(p.leave)} />
         {document.fullscreenEnabled && <Round label="Full Screen" icon={<Expand size={23} />} on={c.full} run={c.fullscreen} />}
       </div>
     </div>

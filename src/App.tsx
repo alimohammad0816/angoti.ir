@@ -233,9 +233,10 @@ export default function App() {
         ] }) }}>
           <Suspense fallback={null}>
             <Scene ready={!loading} zoom={zoom} paused={settled && !loading} reducedMotion={reduced} onReady={() => setSceneReady(true)}
+              phone={phone ? site.iphone : null}
               screen={
-                <div className="screen-content">
-                  <div inert><Desktop {...shared} phone={false} live={false} detail={null} footer={mode === 'scroll' ? 'scroll to zoom in' : 'click the screen to zoom in'} /></div>
+                <div className={`screen-content${phone ? ' on-phone' : ''}`}>
+                  <div inert><Desktop key={String(phone)} {...shared} phone={phone} visit={0} live={false} detail={null} footer={mode === 'scroll' ? 'scroll to zoom in' : 'click the screen to zoom in'} /></div>
                   <button className="screen-guard" aria-label="Open the resume" tabIndex={inside ? -1 : 0} onClick={() => enter()} />
                 </div>
               } />

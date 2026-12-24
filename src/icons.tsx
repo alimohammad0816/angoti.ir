@@ -34,6 +34,7 @@ export const Lock = (p: P) => <I {...p}><rect x="5.500" y="10.500" width="13" he
 export const Plus = (p: P) => <I {...p}><path d="M12 5v14M5 12h14" /></I>
 export const Reload = (p: P) => <I {...p}><path d="M19 12a7 7 0 1 1-2.200-5.100M19.500 3.500V8H15" /></I>
 export const Laptop = (p: P) => <I {...p}><rect x="5" y="5" width="14" height="10" rx="1.500" /><path d="M2.500 18.500h19" /></I>
+export const Phone = (p: P) => <I {...p}><rect x="6.500" y="2.500" width="11" height="19" rx="3" /><path d="M10.500 5.500h3" /></I>
 export const Wifi = ({ off, ...p }: P & { off?: boolean }) => <I {...p} strokeWidth={2.200}><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0" opacity={off ? 0.35 : 1} />{off && <path d="M4 4l16 16" />}</I>
 /** level: 0 to 1, or null when the browser does not tell */
 export const Battery = ({ level = null, charging, ...p }: P & { level?: number | null; charging?: boolean }) => (

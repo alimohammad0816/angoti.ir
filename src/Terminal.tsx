@@ -160,7 +160,7 @@ export default function Terminal({ titlebar, goSection, openCase, toggleTheme, e
       case 'finder': { const r = find(arg); if (r) { if (r.node.items) openFolder(r.path); else say(`finder: ${arg}: Not a folder`, 'err') } break }
       case 'neofetch': case 'fastfetch':
         say(`${site.handle}@portfolio`, 'accent')
-        say(`OS        Portfolio OS\nHost      three.js laptop\nShell     zsh (pretend)\nUptime    ${Math.floor(performance.now() / 60000)} min\nStack     ${site.focus.map((f) => f.area).join(', ')}\nProjects  ${projects.length}\nTheme     ${document.documentElement.dataset.theme}\nViewport  ${innerWidth}×${innerHeight}`)
+        say(`OS        Portfolio OS\nHost      three.js ${innerWidth <= 820 ? 'iPhone' : 'laptop'}\nShell     zsh (pretend)\nUptime    ${Math.floor(performance.now() / 60000)} min\nStack     ${site.focus.map((f) => f.area).join(', ')}\nProjects  ${projects.length}\nTheme     ${document.documentElement.dataset.theme}\nViewport  ${innerWidth}×${innerHeight}`)
         break
       case 'uname': say(args.includes('-a') ? 'PortfolioOS angoti.ir 1.0 three.js React' : 'PortfolioOS'); break
       case 'uptime': say(`up ${Math.floor(performance.now() / 60000)} min, 1 user`); break
