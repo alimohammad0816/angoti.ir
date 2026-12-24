@@ -14,6 +14,18 @@ export const Out = (p: P) => <I {...p}><path d="M7 17 17 7M9 7h8v8" /></I>
 export const Check = (p: P) => <I {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></I>
 export const Folder = (p: P) => <I {...p}><path d="M3 7.5A2.5 2.5 0 0 1 5.500 5H9l2.500 2.500h7A2.500 2.500 0 0 1 21 10v7.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 17.500Z" /><path d="M13.500 12h4" /></I>
 export const File = (p: P) => <I {...p}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5M12 11v6M9.500 14.500 12 17l2.500-2.500" /></I>
+export const Person = (p: P) => <I {...p}><circle cx="12" cy="8.500" r="3.700" /><path d="M4.800 19.500c.9-3.600 3.700-5.300 7.200-5.300s6.300 1.700 7.200 5.300" /></I>
+export const Briefcase = (p: P) => <I {...p}><rect x="3.500" y="7.500" width="17" height="12" rx="2.500" /><path d="M9 7.500V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3.500 12.500h17" /></I>
+export const Grid = (p: P) => <I {...p}><rect x="4" y="4" width="6.500" height="6.500" rx="1.600" /><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.600" /><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.600" /><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.600" /></I>
+export const Code = (p: P) => <I {...p}><path d="m8 7.500-4.500 4.500L8 16.500M16 7.500l4.500 4.500-4.500 4.500M13.500 5l-3 14" /></I>
+export const Mail = (p: P) => <I {...p}><rect x="3" y="5.500" width="18" height="13" rx="2.500" /><path d="m4 7.500 8 6 8-6" /></I>
+export const Chevron = (p: P) => <I {...p} strokeWidth={2.100}><path d="m9.500 5.500 6.500 6.500-6.500 6.500" /></I>
+export const Download = (p: P) => <I {...p}><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 19.500h14" /></I>
+export const Controls = (p: P) => <I {...p}><rect x="3" y="4.500" width="18" height="6.500" rx="3.250" /><circle cx="17.700" cy="7.750" r="1.500" fill="currentColor" /><rect x="3" y="13.500" width="18" height="6.500" rx="3.250" /><circle cx="6.300" cy="16.750" r="1.500" fill="currentColor" /></I>
+export const Contrast = (p: P) => <I {...p}><circle cx="12" cy="12" r="8.500" /><path d="M12 3.500a8.500 8.500 0 0 1 0 17Z" fill="currentColor" /></I>
+export const Bell = (p: P) => <I {...p}><path d="M6 16.500V11a6 6 0 0 1 9-5.200M18 10v6.500M4 16.500h16M10 19.500a2.200 2.200 0 0 0 4 0M4 4l16 16" /></I>
+export const Link = (p: P) => <I {...p}><path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1" /></I>
+export const Expand = (p: P) => <I {...p}><path d="M14 4h6v6M20 4l-6.500 6.500M10 20H4v-6M4 20l6.500-6.500" /></I>
 export const Laptop = (p: P) => <I {...p}><rect x="5" y="5" width="14" height="10" rx="1.500" /><path d="M2.500 18.500h19" /></I>
 export const Wifi = (p: P) => <I {...p} strokeWidth={2.200}><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13a8 8 0 0 1 11 0M10 16.500a3 3 0 0 1 4 0" /></I>
 export const Battery = (p: P) => <I {...p}><rect x="2" y="7.500" width="17" height="9" rx="2.500" /><rect x="4" y="9.500" width="10" height="5" rx="1" fill="currentColor" stroke="none" /><path d="M21.500 11v2" /></I>
