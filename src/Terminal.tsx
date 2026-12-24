@@ -64,7 +64,7 @@ export default function Terminal({ titlebar, goSection, openCase, toggleTheme, e
     print(`PING ${location.host}`)
     for (let i = 0; i < 4; i++) {
       const t = performance.now()
-      const ok = await fetch(`/favicon.svg?${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false)
+      const ok = await fetch(`/favicon.ico?${Date.now()}`, { method: 'HEAD', cache: 'no-store' }).then((r) => r.ok, () => false)
       if (job.current !== me) return
       print(ok ? `reply from ${location.host}: seq=${i} time=${Math.round(performance.now() - t)} ms` : `request ${i} failed`, ok ? 'out' : 'err')
       await new Promise((r) => setTimeout(r, 400))

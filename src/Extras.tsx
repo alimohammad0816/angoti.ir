@@ -58,7 +58,7 @@ function usePing(active: boolean) {
     const ping = async () => {
       try {
         const t = performance.now()
-        await fetch(`/favicon.svg?${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: stop.signal })
+        await fetch(`/favicon.ico?${Date.now()}`, { method: 'HEAD', cache: 'no-store', signal: stop.signal })
         setMs(Math.round(performance.now() - t))
       } catch { if (!stop.signal.aborted) setMs(null) }
     }
